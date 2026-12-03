@@ -502,47 +502,89 @@ setDust('--','#7fd3ff','측정 전');
   box(0.15,2.2,0.15,0x7c878d,14.6,1.1,63.4); panel2('옥상 측정소 · 계단으로 올라가요',5.4,0.8,14.6,2.4,63.4,{bg:'#e6f1fb',fg:'#0c447c'}); }
 box(9,3.2,6,0xffe9a8,-90,1.6,-26); box(9.4,0.4,6.4,0xff8fa3,-90,3.4,-26); for(const x of [-93,-87]) box(1.4,1.4,0.1,0x7fd3e6,x,1.8,-22.95); box(1.4,2.2,0.1,0x8a5a2b,-90,1.1,-22.95); panel2('정원어린이집',4.4,0.8,-90,2.75,-22.9,{bg:'#fff0f5',fg:'#a8326a'});
 // 강 건너 푸른들 골프장 (산업폐수과 골프장 농약 검사). 클럽하우스, 두 홀(티, 페어웨이, 그린, 벙커, 깃발), 빗물을 모으는 저류지와 강으로 나가는 최종 유출구가 있어요.
-const GOLF={x0:140.5,x1:190,z0:-90,z1:10, golfers:[], flags:[], ball:null};
+const GOLF={x0:140.5,x1:190,z0:-90,z1:10, golfers:[], flags:[], ball:null, sprays:[], drops:[], talk:4};
 const inGolf=(x,z)=>x>GOLF.x0&&x<GOLF.x1&&z>GOLF.z0&&z<GOLF.z1;
-{ const disc=(r,col,x,y,z,sx=1,sz=1)=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(r,36),mat(col)); m.rotation.x=-Math.PI/2; m.scale.set(sx,sz,1); m.position.set(x,y,z); scene.add(m); return m; };
+const GOLF_SAY=['잔디가 병들지 않게 약을 뿌려요','약은 정해진 만큼만 써야 해요','연구원님이 흙을 검사해 주니 안심이에요','비가 오면 약이 저류지로 흘러가요','쓰면 안 되는 약은 절대 안 써요!'];
+{ const L=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+  const disc=(r,col,x,y,z,sx=1,sz=1)=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(r,36),mat(col)); m.rotation.x=-Math.PI/2; m.scale.set(sx,sz,1); m.position.set(x,y,z); scene.add(m); return m; };
+  // 러프: 골프장 전체에 깔린 조금 짙은 잔디. 그 위에 밝은 페어웨이와 그린이 올라가요
+  flat(49.5,99.4,0x7ab863,165.25,0.045,-40.2);
   // 클럽하우스: 크림색 벽, 초록 지붕, 앞쪽 유리창
   box(12,4.6,10,0xf3ead8,160,2.3,-45); box(13.2,0.5,11.2,0x2f6b4f,160,4.85,-45); box(8,1.6,6,0xf3ead8,160,5.9,-46); box(8.8,0.4,6.8,0x2f6b4f,160,6.9,-46);
   for(let i=0;i<4;i++) box(2.2,2.2,0.08,0x9fd3e6,155+i*3.3,2.1,-39.96); for(const x of [153.6,166.4]) box(0.5,4.6,0.5,0xe2d6bd,x,2.3,-40.2);
   box(2.4,2.9,0.1,0x5b4632,160,1.45,-39.95); sign('푸른들 골프장 클럽하우스',7.4,0.8,160,3.85,-39.88,0,{bg:'#2f6b4f',fg:'#fff'});
-  // 입구 간판과 골프 카트
+  // 입구 간판
   box(0.2,2.6,0.2,0x7a5b3a,155.6,1.3,6.5); panel2('⛳ 푸른들 골프장',4.4,0.9,155.6,2.9,6.5,{bg:'#2f6b4f',fg:'#fff'});
-  { const cart=new THREE.Group(); cart.position.set(169.5,0,-38.5); cart.rotation.y=Math.PI/2; scene.add(cart); box(1.4,0.5,2.4,0xffffff,0,0.6,0,cart); box(1.4,0.08,2.6,0x2f6b4f,0,2.0,0,cart); for(const [x,z] of [[-0.62,-1.15],[0.62,-1.15],[-0.62,1.15],[0.62,1.15]]){ box(0.06,1.4,0.06,0xdfe6ea,x,1.3,z,cart); const w=cyl(0.28,0.28,0.2,0x2b2b2b,x*1.1,0.28,z*0.75,cart); w.rotation.z=Math.PI/2; }
-    box(1.2,0.5,0.4,0x8a5a2b,0,1.05,0.4,cart); box(0.5,0.9,0.5,0x3b82c4,0,1.2,1.0,cart); }
-  // 홀: 티잉 그라운드 → 줄무늬 페어웨이 → 그린(깃발과 홀컵), 둘레에 벙커
-  const hole=(tee,green,w,num,bunkers)=>{ const [tx,tz]=tee, [gx,gz]=green, dx=gx-tx, dz=gz-tz, L=Math.hypot(dx,dz), a=Math.atan2(dx,dz), N=Math.max(4,Math.round(L/2.6));
-    for(let i=0;i<N;i++){ const u=(i+0.5)/N, m=flat(w,L/N+0.02,i%2?0x8fd16a:0x7fc65c,tx+dx*u,0.07,tz+dz*u); m.rotation.z=a; }
-    const t=flat(4.2,3,0x6fbf5a,tx,0.1,tz); t.rotation.z=a; for(const s of [-1,1]) { const k=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8),mat(num===1?0xe5484d:0x3b82c4)); k.position.set(tx+Math.cos(a)*s*1.4,0.25,tz-Math.sin(a)*s*1.4); scene.add(k); }
-    disc(5.6,0x7fcf63,gx,0.09,gz); disc(4.6,0x5ec26a,gx,0.11,gz); disc(0.22,0x1d2a22,gx,0.12,gz);
-    cyl(0.05,0.05,3.2,0xf4f5f3,gx,1.6,gz,scene,8); const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.7),new THREE.MeshLambertMaterial({color:0xe5484d,side:THREE.DoubleSide})); f.position.set(gx+0.55,2.85,gz); scene.add(f); GOLF.flags.push(f);
-    const nl=label(num+'번 홀',{bg:'rgba(47,107,79,.95)',fg:'#fff'}); nl.scale.set(2.6,0.7,1); nl.position.set(tx,2.2,tz); scene.add(nl);
-    for(const [bx,bz,r,s] of bunkers) disc(r,0xe9d8a6,bx,0.12,bz,1,s); };
-  hole([178,4],[178,-29],11,1,[[171.5,-26.5,1.8,1.5],[184,-31,1.4,1.2]]);
-  hole([176,-56],[171,-81],11,2,[[179.5,-78,1.7,1.4],[164.5,-75,1.4,1.6]]);
-  // 저류지: 골프장에 내린 빗물이 모였다가, 관을 따라 강으로 나가요(최종 유출구)
+  // 골프 카트: 한 대는 클럽하우스 앞에 서 있고, 한 대는 카트 길을 따라 1번 홀을 오가요
+  const mkCart=(x,z,ry)=>{ const cart=new THREE.Group(); cart.position.set(x,0,z); cart.rotation.y=ry; scene.add(cart); box(1.4,0.5,2.4,0xffffff,0,0.6,0,cart); box(1.4,0.08,2.6,0x2f6b4f,0,2.0,0,cart); for(const [a,b] of [[-0.62,-1.15],[0.62,-1.15],[-0.62,1.15],[0.62,1.15]]){ box(0.06,1.4,0.06,0xdfe6ea,a,1.3,b,cart); const w=cyl(0.28,0.28,0.2,0x2b2b2b,a*1.1,0.28,b*0.75,cart); w.rotation.z=Math.PI/2; }
+    box(1.2,0.5,0.4,0x8a5a2b,0,1.05,-0.4,cart); box(0.5,0.9,0.5,0x3b82c4,0,1.2,-1.0,cart); return cart; };
+  mkCart(169.5,-38.5,-Math.PI/2);
+  // 카트 길: 클럽하우스 → 1번 홀 티, 클럽하우스 → 2번 홀
+  const PATH1=[[171.5,-38.3],[169,-33],[169,-4],[174,3.2]], PATH2=[[171.5,-38.3],[171,-50],[172.2,-57],[168,-66],[167,-71]];
+  for(const P of [[[166,-38.3],[171.5,-38.3]],PATH1,PATH2]) P.forEach((p,i)=>{ disc(0.85,0xd9cdb0,p[0],0.078,p[1]); if(!i) return; const q=P[i-1], dx=p[0]-q[0], dz=p[1]-q[1]; flat(1.7,Math.hypot(dx,dz),0xd9cdb0,(p[0]+q[0])/2,0.076,(p[1]+q[1])/2).rotation.z=Math.atan2(dx,dz); });
+  { const g=mkCart(PATH1[0][0],PATH1[0][1],0); const d=makePerson({coat:0xffd166,pants:0x2c3e63}); scene.remove(d.g); g.add(d.g); d.g.scale.setScalar(0.8); d.g.position.set(-0.3,0.45,0.2); d.legL.rotation.x=d.legR.rotation.x=-1.4; d.armL.rotation.x=d.armR.rotation.x=-1.0; GOLF.cart={g,path:PATH1,i:1,dir:1,wait:2}; }
+  // 홀: 높게 올린 티 → 굽은 줄무늬 페어웨이 → 그린(깃발과 홀컵), 둘레에 모래 벙커
+  const bez=(a,c,b,u)=>[(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]];
+  const hole=(tee,ctrl,green,num,par,len,bunkers,side)=>{ const [tx,tz]=tee, [gx,gz]=green, N=28, a0=Math.atan2(ctrl[0]-tx,ctrl[1]-tz);
+    for(let i=0;i<N;i++){ const p=bez(tee,ctrl,green,i/N), q=bez(tee,ctrl,green,(i+1)/N), dx=q[0]-p[0], dz=q[1]-p[1], w=6.4+5.2*Math.sin(Math.PI*(i+0.5)/N);
+      flat(w,Math.hypot(dx,dz)+0.3,(i>>1)%2?0x95d670:0x84c95f,(p[0]+q[0])/2,0.07+(i%2)*0.003,(p[1]+q[1])/2).rotation.z=Math.atan2(dx,dz); }
+    // 티: 두 단으로 올린 잔디 단, 티 마커, 안내판, 의자, 공 닦는 기둥
+    box(4.8,0.24,3.6,0x5fae4f,tx,0.12,tz).rotation.y=a0; box(4.2,0.1,3,0x7fcf63,tx,0.29,tz).rotation.y=a0;
+    for(const s of [-1,1]){ const k=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),mat(num===1?0xe5484d:0x3b82c4)); k.position.set(tx+Math.cos(a0)*s*1.5,0.5,tz-Math.sin(a0)*s*1.5); scene.add(k); }
+    const sx=tx+side*3.6, sz=tz-Math.cos(a0)*0.2; box(0.16,1.7,0.16,0x7a5b3a,sx,0.85,sz); panel2(`${num}번 홀 · 파 ${par} · ${len} m`,3.6,0.8,sx,2.0,sz,{bg:'#2f6b4f',fg:'#fff'});
+    box(1.8,0.12,0.5,0xc9a26b,sx,0.5,sz+1.6); for(const d of [-0.7,0.7]) box(0.12,0.5,0.4,0x8a6f52,sx+d,0.25,sz+1.6); cyl(0.1,0.1,1.1,0x8d979d,sx+side*1.2,0.55,sz,scene,8); cyl(0.2,0.2,0.3,0xe5484d,sx+side*1.2,1.2,sz,scene,10);
+    // 그린: 둘레 프린지, 콩 모양 그린, 홀컵과 번호 깃발
+    disc(6.2,0x7fcf63,gx,0.09,gz,1.1,0.92); disc(3.6,0x7fcf63,gx+side*2.4,0.092,gz+2.2); disc(4.9,0x5ec26a,gx,0.11,gz,1.1,0.92); disc(3.1,0x5ec26a,gx+side*2.4,0.112,gz+2.2); disc(0.22,0x1d2a22,gx,0.125,gz);
+    cyl(0.05,0.05,3.2,0xf4f5f3,gx,1.6,gz,scene,8); const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.7),new THREE.MeshLambertMaterial({color:num===1?0xe5484d:0xffc53d,side:THREE.DoubleSide})); f.position.set(gx+0.55,2.85,gz); scene.add(f); GOLF.flags.push(f);
+    // 벙커: 잔디 턱 안에 밝은 모래, 고르개 하나
+    for(const [bx,bz,r,s] of bunkers){ disc(r+0.4,0x5c9c4c,bx,0.115,bz,1,s); disc(r*0.75+0.35,0x5c9c4c,bx+r*0.8,0.117,bz+r*0.35); disc(r,0xf1e4ba,bx,0.13,bz,1,s); disc(r*0.75,0xf1e4ba,bx+r*0.8,0.132,bz+r*0.35);
+      const rk=box(0.05,0.05,1.3,0x8a6f52,bx-0.2,0.17,bz); rk.rotation.y=0.7; box(0.5,0.06,0.06,0x8a6f52,bx-0.2+Math.sin(0.7)*0.65,0.17,bz+Math.cos(0.7)*0.65).rotation.y=0.7; } };
+  hole([178,4],[182.5,-12],[178,-29],1,4,320,[[171.5,-26.5,1.8,1.5],[184.5,-32,1.4,1.2],[185.5,-10,1.6,1.3]],1);
+  hole([176,-56],[181,-69],[171,-81],2,3,150,[[179.5,-79,1.7,1.4],[164.5,-75,1.4,1.6],[183.5,-62,1.4,1.2]],1);
+  // 연습 그린: 클럽하우스 옆에서 퍼팅을 연습해요
+  disc(3.6,0x7fcf63,176,0.09,-45.5); disc(3,0x5ec26a,176,0.11,-45.5); for(const [x,z,c] of [[175,-46.4,0xe5484d],[177.2,-44.6,0x3b82c4],[176.3,-47,0xffc53d]]){ disc(0.14,0x1d2a22,x,0.125,z); cyl(0.025,0.025,1,0xf4f5f3,x,0.5,z,scene,6); box(0.34,0.22,0.02,c,x+0.18,0.86,z); }
+  // 경계 말뚝(OB)과 둔덕
+  for(let z=-33;z<=8;z+=5.5) cyl(0.07,0.07,0.9,0xffffff,154.6,0.45,z,scene,6);
+  for(const [x,z,r] of [[186.5,-21,5],[186.5,-46,6],[186,-72,4.5],[160,-86,4.5],[158.5,-22,5.5],[158,-6,4],[164,-12,3.5]]){ const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,10,0,Math.PI*2,0,Math.PI/2),L(0x6aa858)); m.scale.y=0.2; m.position.set(x,0.02,z); scene.add(m); }
+  // 저류지: 골프장에 내린 빗물이 모였다가, 관을 따라 강으로 나가요(최종 유출구). 가운데 분수가 있어요
   disc(7.4,0xd9cfae,151,0.08,-73,0.88,1); const pond=disc(6.6,0x4f9bb5,151,0.1,-73,0.85,1); pond.material=new THREE.MeshLambertMaterial({color:0x4f9bb5,transparent:true,opacity:.92});
   for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; cyl(0.05,0.05,1.2,0x6f8f4a,151+Math.cos(a)*5.9,0.6,-73+Math.sin(a)*6.9,scene,6); }   // 물가 갈대
+  for(const [x,z] of [[149,-70],[153,-76],[150,-77.5]]) disc(0.5,0x4f9d58,x,0.115,z);   // 연잎
+  cyl(0.18,0.24,0.5,0x8d979d,151,0.3,-73,scene,10); { const j=new THREE.Mesh(new THREE.ConeGeometry(0.22,2.4,10,1,true),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false})); j.position.set(151,1.7,-73); scene.add(j); }
+  for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.8})); scene.add(m); GOLF.drops.push(m); }
   { const p=cyl(0.45,0.45,6,0x8d979d,143.6,0.5,-70,scene,14); p.rotation.z=Math.PI/2; box(1.2,1.6,2.2,0xb9c1c6,140.9,0.8,-70);
     GOLF.spout=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.4,1.0,10,1,true),new THREE.MeshBasicMaterial({color:0xd8f2ff,transparent:true,opacity:.75,side:THREE.DoubleSide})); GOLF.spout.position.set(140.2,0.2,-70); scene.add(GOLF.spout);
     box(0.15,1.6,0.15,0x7c878d,144.6,0.8,-67.4); panel2('최종 유출구',2.4,0.7,144.6,1.8,-67.4,{bg:'#17323a',fg:'#fff'}); }
-  // 가장자리 소나무
+  // 잔디에 물을 주는 스프링클러: 빙글빙글 돌며 물줄기를 뿌려요
+  for(const [x,z] of [[181.5,-14],[178.5,-67],[175.5,-22]]){ cyl(0.08,0.1,0.3,0x4a4f55,x,0.15,z,scene,8); const g=new THREE.Group(); g.position.set(x,0.3,z); scene.add(g);
+    for(const s of [0,Math.PI]){ const w=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.07,3.2),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.55,depthWrite:false})); w.position.set(Math.sin(s)*1.5,0.55,Math.cos(s)*1.5); w.rotation.y=s; w.rotation.x=-0.35; g.add(w); } GOLF.sprays.push(g); }
+  // 소나무와 둥근 나무
   for(const [x,z] of [[187,-6],[188,-18],[187.5,-34],[188,-50],[187,-66],[188,-84],[160,-88],[150,-86],[166,-56.5],[163,-31],[144,-52],[144,-20],[145,-4],[183,-44]]){ cyl(0.22,0.3,1.6,0x7a5a3c,x,0.8,z); for(let k=0;k<3;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry(1.5-k*0.35,1.6,8),mat(0x2f6f4a)); c.position.set(x,1.9+k*0.9,z); scene.add(c); } }
-  // 골퍼 두 명: 1번 홀 티에서 스윙, 2번 홀 그린에서 퍼팅
-  for(const [x,z,ry,kind,coat] of [[176.6,5.2,Math.PI,'drive',0xffffff],[170.2,-79.2,-2.4,'putt',0xffd166]]){ const p=makePerson({coat,pants:0x2c3e63}); p.g.position.set(x,0,z); p.g.rotation.y=ry;
-    const capm=new THREE.Mesh(new THREE.SphereGeometry(0.4,14,8,0,Math.PI*2,0,Math.PI*0.5),mat(0x2f6b4f)); capm.position.y=1.98; p.g.add(capm);
+  for(const [x,z,s,c] of [[186,-24,1.2,0x4f9d58],[185.5,-43,1.4,0x5fae62],[186.5,-74,1.1,0x3f8a4f],[157.5,-24,1.3,0x5fae62],[158.5,-4,1.1,0x4f9d58],[162,-84,1.2,0x7fb857],[164.5,-13,1,0x4f9d58]]){ cyl(0.2*s,0.3*s,2.2*s,0x7a5a3c,x,1.1*s+0.5,z,scene,6); const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5*s,1),L(c)); m.position.set(x,2.9*s+0.5,z); m.castShadow=true; scene.add(m); }
+  // 골퍼: 1번 홀 티에서 스윙, 2번 홀 그린에서 퍼팅, 티 옆에서 차례를 기다리는 두 사람과 골프 가방
+  const cap=(p,c)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.4,14,8,0,Math.PI*2,0,Math.PI*0.5),mat(c)); m.position.y=1.98; p.g.add(m); };
+  for(const [x,z,ry,kind,coat] of [[176.6,5.2,Math.PI,'drive',0xffffff],[170.2,-79.2,-2.4,'putt',0xffd166]]){ const p=makePerson({coat,pants:0x2c3e63}); p.g.position.set(x,kind==='drive'?0.34:0.1,z); p.g.rotation.y=ry; cap(p,0x2f6b4f);
     const club=new THREE.Group(); club.position.set(0,1.0,0.3); p.g.add(club); box(0.05,1.3,0.05,0x9aa5aa,0,-0.6,0,club); box(0.2,0.1,0.1,0x3a3f45,0.06,-1.25,0,club);
     GOLF.golfers.push({p,club,kind,t:Math.random()*3}); }
-  GOLF.ball=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(0xffffff)); GOLF.ball.visible=false; scene.add(GOLF.ball); }
-// 매 프레임: 깃발이 펄럭이고, 유출구에서 물이 떨어지고, 골퍼가 공을 쳐요
+  for(const [x,z,coat,c] of [[182.6,6.4,0xff8fa3,0xffffff],[183.9,5.3,0x7fd3e6,0xe5484d]]){ const p=makePerson({coat,pants:0x4a4f55}); p.g.position.set(x,0,z); p.g.rotation.y=-2.2; cap(p,c);
+    const bag=cyl(0.24,0.2,1.2,0x2c3e63,x+0.9,0.62,z+0.3,scene,10); bag.rotation.z=0.18; for(const d of [-0.08,0.06,0.14]) cyl(0.02,0.02,0.5,0x9aa5aa,x+0.8+d,1.4,z+0.3+d,scene,5); }
+  GOLF.ball=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(0xffffff)); GOLF.ball.visible=false; scene.add(GOLF.ball);
+  // 잔디 관리인: 2번 홀 뒤에서 약통을 메고 잔디에 약을 뿌려요. 그래서 연구원이 흙을 검사하러 와요
+  { const p=makePerson({coat:0x3ecf8e,pants:0x4a4f55}); p.g.position.set(171,0,-87.2); cap(p,0xffc53d); box(0.5,0.7,0.3,0x3b82c4,0,1.3,-0.4,p.g); box(0.04,0.04,0.9,0x9aa5aa,0.42,0.95,0.5,p.g);
+    const sp=new THREE.Mesh(new THREE.ConeGeometry(0.45,0.9,10,1,true),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})); sp.position.set(0.42,0.45,1.25); sp.rotation.x=-0.9; p.g.add(sp); GOLF.keeper={p,sp,t:0}; } }
+// 매 프레임: 깃발이 펄럭이고, 유출구와 분수에서 물이 떨어지고, 스프링클러가 돌고, 카트가 오가고, 골퍼가 공을 쳐요
 function golfTick(dt){ if(Math.hypot(player.g.position.x-165,player.g.position.z+40)>95) return;   // 멀리 있으면 쉬어요
   GOLF.flags.forEach((f,i)=>{ f.rotation.y=Math.sin(time*3+i)*0.35; }); GOLF.spout.scale.y=1+Math.sin(time*12)*0.08;
+  GOLF.sprays.forEach((g,i)=>{ g.rotation.y+=dt*(1.6+i*0.3); });
+  GOLF.drops.forEach((m,i)=>{ const k=(time*0.9+i/8)%1, a=i*2.4; m.position.set(151+Math.cos(a)*k*1.3,0.5+Math.sin(k*Math.PI)*2.3,-73+Math.sin(a)*k*1.3); });
+  { const C=GOLF.cart; if(C.wait>0) C.wait-=dt; else { const tg=C.path[C.i], dx=tg[0]-C.g.position.x, dz=tg[1]-C.g.position.z, d=Math.hypot(dx,dz), sp=4.2*dt;
+      if(d<=sp){ C.g.position.set(tg[0],0,tg[1]); if(C.i===0||C.i===C.path.length-1){ C.dir=C.i===0?1:-1; C.wait=4; } C.i+=C.dir; }
+      else { C.g.position.x+=dx/d*sp; C.g.position.z+=dz/d*sp; C.g.rotation.y=lerpAng(C.g.rotation.y,Math.atan2(dx,dz),dt*5); } } }
+  { const K=GOLF.keeper, g=K.p.g; K.t+=dt; const x=171+Math.sin(K.t*0.22)*6, dir=Math.cos(K.t*0.22)>=0?1:-1; g.position.x=x; g.rotation.y=lerpAng(g.rotation.y,dir*Math.PI/2,dt*5); animPerson(K.p,true,dt); K.p.armR.rotation.x=-0.7; K.sp.scale.setScalar(1+Math.sin(time*14)*0.08);
+    const dd=Math.hypot(player.g.position.x-x,player.g.position.z+87.2); if(!G.driving&&!G.lock&&dd<11){ GOLF.talk-=dt; if(GOLF.talk<=0){ GOLF.talk=4+Math.random()*3; let s; do{ s=GOLF_SAY[Math.floor(Math.random()*GOLF_SAY.length)]; }while(s===K.said); K.said=s; bubble(g,s); } } }
   for(const gf of GOLF.golfers){ gf.t+=dt; const T=gf.kind==='drive'?6:4, u=gf.t%T;
     if(gf.kind==='drive'){ const back=u<1.2?-u/1.2*2.2:u<1.4?-2.2+(u-1.2)/0.2*3.6:u<2.4?1.4-(u-1.4)*1.4:0; gf.club.rotation.z=back; gf.p.armL.rotation.x=gf.p.armR.rotation.x=-0.6;
-      const b=GOLF.ball; if(u>=1.4&&u<4.4){ const k=(u-1.4)/3; b.visible=true; b.position.set(178,0.2+Math.sin(k*Math.PI)*14,4-33*k); } else b.visible=false; }
+      const b=GOLF.ball; if(u>=1.4&&u<4.4){ const k=(u-1.4)/3; b.visible=true; b.position.set(178+Math.sin(k*Math.PI)*2.2,0.4+Math.sin(k*Math.PI)*14,4-33*k); } else b.visible=false; }
     else { gf.club.rotation.x=u<2?Math.sin(u*Math.PI)*0.35:0; gf.p.armL.rotation.x=gf.p.armR.rotation.x=-0.5; } } }
 
 // 안내판
@@ -1823,47 +1865,81 @@ function focusDust(M,next){ const NEED=12, O=M.opts; focusUI({hintTop:1,star:`�
       G.dust={v,k}; led.userData.show(String(v),O[k][1],120,'초미세'); tags[k].scale.setScalar(1.3); tags[k].position.z=-0.36; hint(`먼지를 다 모았어요! 신호등에 초미세먼지 ${v}, "${O[k][0]}"이 켜졌어요`); xFinish(Math.max(6,15-miss*2),grp,next,()=>{ alive=false; }); }
     sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=-0.6+Math.sin(hopT/0.3*Math.PI)*0.12; wk.who.armR.rotation.x=-1.3; r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 산업폐수과: 골프장 토양 채취. 티, 페어웨이, 그린 세 곳에서 토양 채취기로 겉흙을 파서 시료 봉투에 담아요. 농약 분석은 시험실에서 해요.
-function focusGolf(M,next){ focusUI({hintTop:1,star:'흙 0/3'}); const S=xStage(0x86c866,0.55), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo');
-  const FLOOR=-0.6, sp=Math.min(1.9,(hw-0.6)*0.62);
-  c.position.y+=1.4; c.lookAt(0,FLOOR+0.5,0);   // 조금 위에서 내려다봐야 땅 위 채취 자리가 잘 보여요
-  // 하늘과 먼 소나무 숲
-  { const cvs=document.createElement('canvas'); cvs.width=512; cvs.height=320; const g=cvs.getContext('2d'), gr=g.createLinearGradient(0,0,0,320); gr.addColorStop(0,'#8fc9f2'); gr.addColorStop(.75,'#e3f3fb'); g.fillStyle=gr; g.fillRect(0,0,512,320);
-    g.fillStyle='#a9d08a'; g.beginPath(); g.moveTo(0,250); for(let x=0;x<=512;x+=32) g.lineTo(x,226+Math.sin(x*0.018)*18); g.lineTo(512,320); g.lineTo(0,320); g.fill();
-    for(let i=0;i<26;i++){ const x=i*20+((i*37)%11), h=30+(i*13)%22; g.fillStyle=i%2?'#3f7f55':'#2f6f4a'; g.beginPath(); g.moveTo(x,262-h); g.lineTo(x-11,262); g.lineTo(x+11,262); g.fill(); }
-    const t=new THREE.CanvasTexture(cvs); t.colorSpace=THREE.SRGBColorSpace; const sky=new THREE.Mesh(new THREE.PlaneGeometry(34,21),new THREE.MeshBasicMaterial({map:t})); sky.position.set(0,4.1,-7); grp.add(sky); }
-  // 티(왼쪽) → 줄무늬 페어웨이(가운데) → 그린과 깃발(오른쪽)
-  add(1.0,0.04,0.7,0x6fbf5a,-sp,FLOOR+0.02,0.15); for(const dx of [-0.3,0.3]){ const k=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8),PBR(0xe5484d)); k.position.set(-sp+dx,FLOOR+0.08,0.0); grp.add(k); }
-  for(let i=0;i<6;i++) add(sp*1.6/6+0.01,0.03,0.9,i%2?0x8fd16a:0x7fc65c,-sp*0.8+(i+0.5)*sp*1.6/6,FLOOR+0.015,0.15);
-  const green=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.05,36),PBR(0x5ec26a,{roughness:.9})); green.position.set(sp,FLOOR+0.03,0.15); green.scale.z=0.6; grp.add(green);
-  rod(0.02,0.02,1.4,0xf4f5f3,sp+0.35,FLOOR+0.7,0.0); const flag=new THREE.Mesh(new THREE.PlaneGeometry(0.46,0.3),new THREE.MeshStandardMaterial({color:0xe5484d,side:THREE.DoubleSide})); flag.position.set(sp+0.58,FLOOR+1.25,0.0); grp.add(flag);
-  // 채취할 세 곳: 노란 고리로 표시해요
-  const SP=[['티',-sp],['페어웨이',0],['그린',sp-0.15]].map(([n,x])=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.025,8,24),new THREE.MeshBasicMaterial({color:0xffd84d})); ring.rotation.x=Math.PI/2; ring.position.set(x,FLOOR+0.06,0.3); grp.add(ring);
-    const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.02,12),PBR(0x5a3f28)); hole.position.set(x,FLOOR+0.045,0.3); hole.visible=false; grp.add(hole);
-    const tag=xScreen(grp,0.7,0.2,'#2f6b4f'); tag.position.set(x,FLOOR+0.2,0.75); tag.userData.show(n,'#ffffff',46);
-    const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.24,12),new THREE.MeshBasicMaterial({color:0xffd84d})); arrow.rotation.x=Math.PI; arrow.position.set(x,FLOOR+0.6,0.3); grp.add(arrow); return {n,x,ring,hole,arrow}; });
-  // 토양 채취기와 시료 봉투
-  const auger=new THREE.Group(); grp.add(auger); { const s1=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.9,10),PBR(0xb9c1c6,{metalness:.6})); s1.position.y=0.45; auger.add(s1); const h=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4,8),PBR(0xe5484d)); h.rotation.z=Math.PI/2; h.position.y=0.9; auger.add(h); }
-  auger.visible=false; const core=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.3,10),PBR(0x7a5a3c)); core.visible=false; grp.add(core); const cT=new THREE.Vector3();
-  const BX=Math.min(hw-0.45,sp+1.15), bag=add(0.42,0.55,0.12,0xf4f5f3,BX,FLOOR+0.3,0.55,{roughness:.6}); const bagIn=add(0.36,0.01,0.1,0x7a5a3c,BX,FLOOR+0.06,0.56); bagIn.visible=false;
-  { const t=xScreen(grp,0.6,0.16,'#ffffff'); t.position.set(BX,FLOOR+0.42,0.62); t.userData.show('시료 봉투','#2f6b4f',44); }
-  const bar=xScreen(grp,1.2,0.34); bar.position.set(0,1.35,-0.6);
-  const wk=fxWorker(grp,{scale:0.5,hat:0xffffff}); wk.body.position.set(-sp-0.9>-hw+0.3?-sp-0.9:-sp+0.55,FLOOR,0.55); wk.body.rotation.y=0.5;
-  let phase='pick',k=0,dig=0,hold=false,miss=0,t=0,alive=true,last=performance.now(),sadT=0,hopT=0,showT=0;
-  const clean=()=>{ alive=false; go.onpointerdown=go.onpointerup=go.onpointerleave=go.onpointercancel=null; }, off=()=>{ clean(); focusOff(grp); };
-  const ask=()=>{ phase='pick'; SP.forEach((p,i)=>p.ring.visible=p.arrow.visible=i===k); hint(`${['①','②','③'][k]} ${SP[k].n}: 노란 고리를 눌러 토양 채취기를 세워요`); $('#fstar').textContent='흙 '+k+'/3'; };
-  go.onpointerdown=e=>{ e.preventDefault(); if(phase==='dig') hold=true; }; go.onpointerup=go.onpointerleave=go.onpointercancel=()=>{ hold=false; };
+function focusGolf(M,next){ focusUI({hintTop:1,star:'흙 0/3'}); const S=xStage(0x79b862,0.55), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo'), ob=$('#fopts');
+  const FLOOR=-0.6, sp=Math.min(1.9,(hw-0.6)*0.62), LO=12, HI=18, MAXD=24;   // 겉흙을 12~18 cm 깊이까지 파요(게임용 값)
+  c.position.y+=2.5; c.lookAt(0,FLOOR+1.05,0);   // 위에서 내려다봐야 땅 위 채취 자리가 잘 보여요
+  // 하늘, 먼 언덕, 구름
+  { const cvs=document.createElement('canvas'); cvs.width=512; cvs.height=320; const g=cvs.getContext('2d'), gr=g.createLinearGradient(0,0,0,320); gr.addColorStop(0,'#7fc0f0'); gr.addColorStop(.8,'#e3f3fb'); g.fillStyle=gr; g.fillRect(0,0,512,320);
+    g.fillStyle='rgba(255,255,255,.9)'; for(const [x,y,w] of [[90,70,60],[300,50,80],[430,110,50]]){ g.beginPath(); g.ellipse(x,y,w,w*0.3,0,0,7); g.ellipse(x+w*0.4,y-w*0.18,w*0.5,w*0.28,0,0,7); g.fill(); }
+    g.fillStyle='#a9d08a'; g.beginPath(); g.moveTo(0,260); for(let x=0;x<=512;x+=32) g.lineTo(x,236+Math.sin(x*0.018)*20); g.lineTo(512,320); g.lineTo(0,320); g.fill();
+    const t=new THREE.CanvasTexture(cvs); t.colorSpace=THREE.SRGBColorSpace; const sky=new THREE.Mesh(new THREE.PlaneGeometry(40,25),new THREE.MeshBasicMaterial({map:t})); sky.position.set(0,3.2,-9); grp.add(sky); }
+  // 넓은 러프, 줄무늬 페어웨이, 벙커, 뒤쪽 소나무 숲
+  add(22,0.3,13,0x79b862,0,FLOOR-0.16,-3,{roughness:1});
+  for(let i=0;i<10;i++) add(sp*2.6/10+0.01,0.02,2.1,i%2?0x95d670:0x84c95f,-sp*1.3+(i+0.5)*sp*2.6/10,FLOOR+0.01,0.1,{roughness:1});
+  { const bk=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.03,24),PBR(0xf1e4ba,{roughness:1})); bk.scale.z=0.55; bk.position.set(sp*0.35,FLOOR+0.02,-1.6); grp.add(bk); const lip=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,0.02,24),PBR(0x5c9c4c,{roughness:1})); lip.scale.z=0.6; lip.position.set(sp*0.35,FLOOR+0.012,-1.6); grp.add(lip); }
+  for(let i=0;i<9;i++){ const x=-4.4+i*1.1+((i*37)%5)*0.08, z=-3.2-((i*13)%4)*0.35, h=1.3+((i*7)%5)*0.16; rod(0.07,0.1,0.5,0x7a5a3c,x,FLOOR+0.25,z); for(let k=0;k<2;k++){ const m=new THREE.Mesh(new THREE.ConeGeometry(0.5-k*0.14,h*0.6,8),PBR(i%2?0x2f6f4a:0x3f8a4f,{roughness:1})); m.position.set(x,FLOOR+0.5+h*0.3+k*h*0.34,z); grp.add(m); } }
+  // 티(왼쪽): 높인 잔디 단, 티 마커, 티 위의 공
+  add(1.15,0.08,1.1,0x5fae4f,-sp,FLOOR+0.04,0.15); for(const dz of [-0.4,0.6]){ const k=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),PBR(0xe5484d)); k.position.set(-sp-0.42,FLOOR+0.13,dz); grp.add(k); }
+  rod(0.012,0.012,0.09,0xf4f5f3,-sp+0.38,FLOOR+0.125,-0.2); { const b=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,8),PBR(0xffffff)); b.position.set(-sp+0.38,FLOOR+0.2,-0.2); grp.add(b); }
+  // 그린(오른쪽): 둘레 프린지, 그린, 홀컵, 펄럭이는 깃발
+  const fr=new THREE.Mesh(new THREE.CylinderGeometry(0.98,0.98,0.03,36),PBR(0x7fcf63,{roughness:1})); fr.position.set(sp,FLOOR+0.02,0.1); fr.scale.z=0.8; grp.add(fr);
+  const green=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,0.035,36),PBR(0x5ec26a,{roughness:.9})); green.position.set(sp,FLOOR+0.03,0.1); green.scale.z=0.78; grp.add(green);
+  rod(0.06,0.06,0.01,0x1d2a22,sp+0.36,FLOOR+0.05,-0.15); rod(0.02,0.02,1.5,0xf4f5f3,sp+0.36,FLOOR+0.78,-0.15); const flag=new THREE.Mesh(new THREE.PlaneGeometry(0.46,0.3),new THREE.MeshStandardMaterial({color:0xe5484d,side:THREE.DoubleSide})); flag.position.set(sp+0.6,FLOOR+1.36,-0.15); grp.add(flag);
+  // 채취할 세 곳: 땅 위의 노란 고리와 화살표, 뒤에 세운 이름 팻말
+  const SP=[['티',-sp,0.13],['페어웨이',0,0.03],['그린',sp-0.2,0.06]].map(([n,x,up])=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.03,8,28),new THREE.MeshBasicMaterial({color:0xffd84d})); ring.rotation.x=Math.PI/2; ring.position.set(x,FLOOR+up+0.02,0.35); grp.add(ring);
+    const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.02,14),PBR(0x4a3220)); hole.position.set(x,FLOOR+up+0.012,0.35); hole.visible=false; grp.add(hole);
+    const pile=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.09,10),PBR(0x7a5a3c,{roughness:1})); pile.position.set(x+0.2,FLOOR+up+0.045,0.42); pile.visible=false; grp.add(pile);
+    rod(0.015,0.015,0.5,0x8a6f52,x,FLOOR+up+0.25,-0.55); const tag=xScreen(grp,0.72,0.2,'#2f6b4f'); tag.position.set(x,FLOOR+up+0.56,-0.54); tag.userData.show(n,'#ffffff',46);
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.24,12),new THREE.MeshBasicMaterial({color:0xffd84d})); arrow.rotation.x=Math.PI; arrow.position.set(x,FLOOR+up+0.6,0.35); grp.add(arrow); return {n,x,y:FLOOR+up,ring,hole,pile,arrow}; });
+  // 토양 채취기: 손잡이, 쇠막대, 나선 날. 옆에 깊이를 보여 주는 눈금자(초록 띠가 알맞은 깊이)
+  const auger=new THREE.Group(); grp.add(auger); { const s1=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.0,10),PBR(0xb9c1c6,{metalness:.6,roughness:.3})); s1.position.y=0.5; auger.add(s1); const h=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.44,8),PBR(0xe5484d)); h.rotation.z=Math.PI/2; h.position.y=1.0; auger.add(h);
+    for(let i=0;i<4;i++){ const t=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.014,6,14),PBR(0x8d979d,{metalness:.6})); t.rotation.x=Math.PI/2+0.35; t.position.y=0.06+i*0.08; auger.add(t); } }
+  auger.visible=false;
+  const ruler=new THREE.Group(); grp.add(ruler); ruler.visible=false; { const RH=0.84, bd=new THREE.Mesh(new THREE.BoxGeometry(0.13,RH,0.03),PBR(0xf4f5f3)); bd.position.y=RH/2+0.1; ruler.add(bd);
+    const band=new THREE.Mesh(new THREE.BoxGeometry(0.135,RH*(HI-LO)/MAXD,0.034),new THREE.MeshBasicMaterial({color:0x35c46a})); band.position.y=0.1+RH*(1-(LO+HI)/2/MAXD); ruler.add(band);
+    for(let i=0;i<=4;i++){ const tk=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.008,0.036),PBR(0x4a4f55)); tk.position.set(-0.03,0.1+RH*i/4,0); ruler.add(tk); } }
+  const ptr=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.11,3),new THREE.MeshBasicMaterial({color:0xe5484d})); ptr.rotation.z=-Math.PI/2; ruler.add(ptr);
+  const dirt=[...Array(8)].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.03,6,5),PBR(0x7a5a3c)); m.visible=false; grp.add(m); return m; });
+  // 흙기둥 시료(위는 잔디, 아래는 흙)와 아이스박스
+  const core=new THREE.Group(); grp.add(core); core.visible=false; { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.3,12),PBR(0x7a5a3c,{roughness:1})); core.add(a); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.057,0.057,0.05,12),PBR(0x5fae4f)); b.position.y=0.17; core.add(b); }
+  const cT=new THREE.Vector3();
+  const NARROW=hw<3, BX=NARROW?hw-0.55:Math.min(hw-0.95,sp+1.15), BZ=0.95, LIDA=-1.9; /* 세로로 긴 휴대폰에서는 아이스박스를 오른쪽 끝에 붙여 그린을 가리지 않게 해요 */ add(0.86,0.36,0.5,0x3b82c4,BX,FLOOR+0.18,BZ,{roughness:.5}); add(0.76,0.02,0.4,0x1f3b5c,BX,FLOOR+0.365,BZ);
+  const lid=new THREE.Group(); lid.position.set(BX,FLOOR+0.37,BZ-0.25); grp.add(lid); { const m=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.54),PBR(0xf4f7f8)); m.position.set(0,0.035,0.27); lid.add(m); } lid.rotation.x=LIDA;
+  const bags=[0,1,2].map(i=>{ const g=new THREE.Group(); g.position.set(BX-0.25+i*0.25,FLOOR+0.46,BZ); g.visible=false; grp.add(g); const b=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.26,0.1),PBR(0xf4f5f3,{roughness:.6})); g.add(b); const l=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.07,0.104),PBR([0xe5484d,0xffc53d,0x3b82c4][i])); l.position.y=0.04; g.add(l); return g; });
+  { const t=xScreen(grp,0.7,0.17,'#ffffff'); t.position.set(BX,FLOOR+0.2,BZ+0.26); t.userData.show('아이스박스','#1d4fd0',44); }
+  const bar=xScreen(grp,1.3,0.38); bar.position.set(0,1.15,-1.3);
+  const wk=fxWorker(grp,{scale:0.5,hat:0xffffff}); wk.body.position.set(-sp-0.5,FLOOR,NARROW?1.05:0.6); wk.body.rotation.y=0.9;
+  let phase='pick',k=0,dig=0,hold=false,miss=0,t=0,alive=true,last=performance.now(),sadT=0,hopT=0,showT=0,popUp=0,lidT=0;
+  const clean=()=>{ alive=false; go.onpointerdown=go.onpointerup=go.onpointerleave=go.onpointercancel=null; ob.onclick=null; ob.style.display='none'; ob.style.gridTemplateColumns=''; }, off=()=>{ clean(); focusOff(grp); };
+  const ask=()=>{ phase='pick'; SP.forEach((p,i)=>p.ring.visible=p.arrow.visible=i===k); go.style.display='none'; hint(`${['①','②','③'][k]} ${SP[k].n}: 땅 위의 노란 고리를 눌러 토양 채취기를 세워요`); $('#fstar').textContent='흙 '+k+'/3'; };
+  const labels=()=>{ phase='label'; const L=shuffle(SP.map((p,i)=>[p.n,i])); ob.style.gridTemplateColumns='1fr 1fr 1fr'; ob.innerHTML=L.map(([n,i])=>`<button data-k="${i}" style="background:#2f6b4f;padding:15px 4px">${n}</button>`).join(''); ob.style.display='grid'; hint('어디에서 캔 흙일까요? 봉투에 붙일 이름표를 골라요'); };
+  ob.onclick=e=>{ const b=e.target.closest('button'); if(!b||phase!=='label') return; if(+b.dataset.k!==k){ miss++; sadT=1.1; sfx('no'); fPop('이름표가 바뀌면 안 돼요!','warn'); return; }
+    ob.style.display='none'; sfx('pop'); fPop('이름표: '+SP[k].n,'good'); phase='bag'; cT.set(bags[k].position.x,FLOOR+0.6,BZ); };
+  const tooDeep=()=>{ miss++; sadT=1.2; hold=false; sfx('no'); fPop('너무 깊어요! 겉흙만 채취해요','warn'); dig=0; popUp=0.5; hint('초록 띠 안에서 손을 떼요. 다시 꾹 눌러 파요'); };
+  go.onpointerdown=e=>{ e.preventDefault(); if(phase==='dig') hold=true; };
+  go.onpointerup=go.onpointerleave=go.onpointercancel=()=>{ if(!hold) return; hold=false; if(phase!=='dig') return;
+    if(dig<LO){ hint(`아직 얕아요(${Math.round(dig)} cm). 초록 띠까지 더 파요`); return; }
+    if(dig>HI){ tooDeep(); return; }
+    phase='lift'; go.style.display='none'; sfx('good'); hopT=0.4; const p=SP[k]; p.hole.visible=p.pile.visible=true; core.visible=true; core.position.set(p.x,p.y+0.05,0.35); cT.set(p.x,p.y+0.75,0.35); auger.visible=ruler.visible=false; dirt.forEach(m=>m.visible=false); fPop(Math.round(dig)+' cm! 딱 좋아요','good'); };
   cv.onpointerdown=e=>{ if(phase!=='pick') return; const x=px(e), p=SP[k];
-    if(Math.abs(x-p.x)>0.4){ const w=SP.findIndex(q=>Math.abs(x-q.x)<0.4); if(w>=0&&w!==k){ miss++; sadT=1.1; sfx('no'); fPop(SP[w].n+'는 '+(w<k?'벌써 팠어요':'다음 차례예요'),'warn'); } return; }
-    phase='dig'; dig=0; auger.visible=true; auger.position.set(p.x,FLOOR+0.06,0.3); p.ring.visible=p.arrow.visible=false; sfx('pop'); go.textContent='꾹 눌러 흙 파기'; go.style.display='block'; hint(`꾹 눌러 ${p.n}의 겉흙을 파요`); };
+    if(Math.abs(x-p.x)>0.45){ const w=SP.findIndex(q=>Math.abs(x-q.x)<0.45); if(w>=0&&w!==k){ miss++; sadT=1.1; sfx('no'); fPop(SP[w].n+(w===2?'은 ':'는 ')+(w<k?'벌써 팠어요':'다음 차례예요'),'warn'); } return; }
+    phase='dig'; dig=0; auger.visible=ruler.visible=true; auger.position.set(p.x,p.y+0.02,0.35); ruler.position.set(p.x+0.34,p.y,0.3); p.ring.visible=p.arrow.visible=false; sfx('pop'); go.textContent='꾹 눌러 흙 파기'; go.style.display='block'; hint(`꾹 눌러 ${p.n}의 겉흙을 파요. 눈금이 초록 띠에 오면 손을 떼요`); };
   $('#fclose').onclick=off; ask();
   (function loop(now){ if(!alive) return; const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; t+=dt;
-    flag.rotation.y=Math.sin(t*3)*0.4; SP.forEach(p=>{ if(p.ring.visible){ p.ring.scale.setScalar(1+Math.sin(t*6)*0.12); p.arrow.position.y=FLOOR+0.62+Math.abs(Math.sin(t*4))*0.18; } });
-    if(phase==='dig'){ if(hold){ dig=Math.min(1,dig+dt/1.4); auger.rotation.y+=dt*10; } auger.position.y=FLOOR+0.06-dig*0.3;
-      if(dig>=1){ phase='lift'; hold=false; go.style.display='none'; sfx('good'); const p=SP[k]; p.hole.visible=true; core.visible=true; core.position.set(p.x,FLOOR+0.4,0.3); cT.set(BX,FLOOR+0.5,0.55); auger.visible=false; fPop(p.n+' 흙 담기!','good'); } }
-    if(phase==='lift'){ core.position.lerp(cT,Math.min(1,dt*5)); if(core.position.distanceTo(cT)<0.05){ core.visible=false; k++; bagIn.visible=true; bagIn.scale.y=k*12; bagIn.position.y=FLOOR+0.06+k*0.06; $('#fstar').textContent='흙 '+k+'/3';
-        if(k<3) ask(); else { phase='done'; hopT=0.4; G.golfMiss=miss; sfx('ok'); fPop('토양 채취 끝!','good'); hint('세 곳의 흙을 모두 담았어요. 차갑게 시험실로 가져가요!'); setTimeout(()=>{ if(!alive) return; clean(); focusOff(grp); next(); },1900); } } }
-    showT-=dt; if(showT<=0){ showT=0.12; bar.userData.show(phase==='dig'||phase==='lift'?Math.round(dig*100)+'%':k+' / 3',phase==='dig'?'#ffd84d':'#7ff0b8',64,phase==='dig'||phase==='lift'?SP[Math.min(k,2)].n+' 흙 파기':'토양 시료'); }
-    sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=FLOOR+Math.sin(hopT/0.4*Math.PI)*0.15; wk.who.armR.rotation.x=hold?-1.3:0; r.render(s,c); requestAnimationFrame(loop); })(last); }
+    flag.rotation.y=Math.sin(t*3)*0.4; SP.forEach(p=>{ if(p.ring.visible){ p.ring.scale.setScalar(1+Math.sin(t*6)*0.12); p.arrow.position.y=p.y+0.62+Math.abs(Math.sin(t*4))*0.18; } });
+    const p=SP[Math.min(k,2)];
+    if(phase==='dig'){ if(hold){ dig=Math.min(MAXD,dig+dt*10.5); auger.rotation.y+=dt*12; if(dig>=MAXD) tooDeep(); }
+      popUp=Math.max(0,popUp-dt); auger.position.y=p.y+0.02-dig/MAXD*0.42+Math.sin(popUp/0.5*Math.PI)*0.15; ptr.position.set(-0.13,0.1+0.84*(1-dig/MAXD),0);
+      dirt.forEach((m,i)=>{ m.visible=hold; if(hold){ const q=(t*2.2+i/8)%1, a=i*2.3; m.position.set(p.x+Math.cos(a)*q*0.3,p.y+0.05+Math.sin(q*Math.PI)*0.28,0.35+Math.sin(a)*q*0.3); } }); }
+    if(phase==='lift'){ core.position.lerp(cT,Math.min(1,dt*5)); core.rotation.y+=dt*2; if(core.position.distanceTo(cT)<0.04) labels(); }
+    if(phase==='label'){ core.rotation.y+=dt*2; core.position.y=cT.y+Math.sin(t*4)*0.03; }
+    if(phase==='bag'){ core.position.lerp(cT,Math.min(1,dt*6)); core.scale.setScalar(Math.max(0.5,core.scale.x-dt*0.8)); if(core.position.distanceTo(cT)<0.06){ core.visible=false; core.scale.setScalar(1); bags[k].visible=true; k++; hopT=0.4; $('#fstar').textContent='흙 '+k+'/3';
+        if(k<3) ask(); else { phase='done'; G.golfMiss=miss; sfx('ok'); fPop('토양 채취 끝!','good'); hint('세 봉투를 아이스박스에 담았어요. 차갑게 시험실로 가져가요!'); setTimeout(()=>{ if(!alive) return; clean(); focusOff(grp); next(); },2400); } } }
+    if(phase==='done'){ lidT=Math.min(1,lidT+dt*1.6); lid.rotation.x=LIDA*(1-lidT); bags.forEach(b=>b.position.y=FLOOR+0.46-lidT*0.2); }
+    // 연구원은 지금 파는 자리 옆으로 걸어가요
+    { const tx=(k<3?SP[k].x:BX-0.9)-0.5, bx=wk.body.position.x, d=tx-bx, mv=Math.abs(d)>0.03; if(mv) wk.body.position.x+=Math.sign(d)*Math.min(Math.abs(d),dt*1.8); animPerson(wk.who,mv,dt); wk.body.rotation.y=mv?(d>0?Math.PI/2:-Math.PI/2):0.9; }
+    showT-=dt; if(showT<=0){ showT=0.08; const inB=dig>=LO&&dig<=HI; if(phase==='dig') bar.userData.show(Math.round(dig)+' cm',inB?'#7ff0b8':dig>HI?'#ff7b7b':'#ffd84d',70,p.n+' · 깊이 '+LO+'~'+HI+' cm','#fff'); else bar.userData.show(k+' / 3','#7ff0b8',70,'토양 시료','#fff'); }
+    sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=FLOOR+Math.sin(hopT/0.4*Math.PI)*0.15; if(hold){ wk.who.armR.rotation.x=wk.who.armL.rotation.x=-1.2+Math.sin(t*14)*0.12; } r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 생활환경과: 어린이집 실내공기질 검사(총부유세균, 충돌법). 포집기 높이 맞추기 → 한천배지 끼우기 → 공기 채취(아이들이 부딪히지 않게!) → 아이스박스. 배양과 판정은 시험실에서 해요(focusBioLab)
 function focusBio(M,next){ focusUI({hintTop:1,star:'높이 0.9 m'}); const S=xStage(0xe8d6b0,0.5), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo'), ob=$('#fopts');
   const FLOOR=-0.6, K=0.62, SX=-0.25, PLX=-Math.min(2.3,hw-0.6), ICX=Math.min(2.3,hw-0.6), VOL=20, LIMIT=800;   // K: 1 m를 화면 길이로 바꾸는 비율
