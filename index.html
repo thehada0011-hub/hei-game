@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>나는야 보건환경연구원</title>
+<title>나는야 우리동네 새내기 연구원</title>
 <style>
 :root{--teal:#12a594;--teal-d:#0b7d70;--ink:#17323a;--paper:#fffdf7;--warn:#e5484d;--sun:#ffc53d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -60,7 +60,25 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #chips{position:absolute;top:calc(64px + env(safe-area-inset-top));left:10px;display:flex;gap:6px}
 .chip{background:rgba(255,253,247,.9);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:700;opacity:.45;filter:grayscale(1)}
 .chip.on{opacity:1;filter:none;background:#e3fbf5}
-#timer{position:absolute;top:calc(64px + env(safe-area-inset-top));right:10px;background:#17323a;color:#fff;border-radius:14px;
+#pill{position:absolute;top:calc(64px + env(safe-area-inset-top));right:10px;pointer-events:auto;display:flex;align-items:center;gap:2px;background:rgba(23,50,58,.82);color:#fff;border-radius:999px;padding:4px 16px 4px 6px;box-shadow:0 4px 12px rgba(0,40,50,.25);backdrop-filter:blur(6px)}
+#pill button{width:42px;height:38px;border-radius:999px;color:#fff;background:transparent;border:0;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center}
+#pill button:active{background:rgba(255,255,255,.15)}
+#pill span{font-weight:800;font-size:15px;margin-left:4px;letter-spacing:.02em}
+#mapScr{position:absolute;inset:0;z-index:60;background:rgba(8,24,28,.5);display:flex;align-items:center;justify-content:center;padding:14px}
+#mapScr .mcard{width:min(96vw,760px);max-height:92vh;overflow:auto;background:#17323a;border-radius:26px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:sfade .35s ease-out both}
+#mapScr .mhead{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:2px 6px 12px}
+#mapScr .mhead b{font-size:19px}
+#mapScr .mhead button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:1}
+#mapScr .mwrap{position:relative;border-radius:16px;overflow:hidden;background:#cfe3d6}
+#mapScr .mwrap img{display:block;width:100%}
+#mapScr .pl{position:absolute;transform:translate(-50%,-50%);background:rgba(255,253,247,.94);color:#17323a;font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#mapScr .me{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3b9eff;border:3px solid #fff;box-shadow:0 0 0 0 rgba(59,158,255,.6);animation:mePulse 1.6s infinite}
+@keyframes mePulse{0%{box-shadow:0 0 0 0 rgba(59,158,255,.6)}100%{box-shadow:0 0 0 14px rgba(59,158,255,0)}}
+@media (max-width:520px){#mapScr .pl{font-size:9px;padding:2px 5px}#mapScr .mcard{padding:12px;border-radius:20px}}
+#mapScr .goal{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #ffd166;animation:mePulse 1.6s infinite}
+#mapScr .mfoot{color:#cfe3e0;font-size:13px;padding:10px 6px 2px;display:flex;gap:14px;flex-wrap:wrap}
+#mapScr .mfoot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#timer{position:absolute;top:calc(114px + env(safe-area-inset-top));right:10px;background:#17323a;color:#fff;border-radius:14px;
   padding:8px 10px 8px 14px;font-weight:700;font-size:14px;display:none;align-items:center;gap:10px}
 #timer button{background:var(--sun);color:#3b2a00;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
 #joy{position:absolute;left:22px;bottom:calc(30px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;
@@ -130,6 +148,22 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 .cert{border:3px double var(--teal);border-radius:14px;padding:16px 12px;margin:10px 0 14px;background:#f4fffc}
 .cert small{color:#3c5960}.cert b{display:block;font-size:24px;margin:6px 0}
 .fact{background:#fff7e0;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;text-align:left;margin-bottom:12px}
+/* 보고 완료 카드: 점수·도장·알고 계셨나요·버튼이 휴대폰 한 화면에 들어가게 촘촘하게 */
+.card.rep{padding:16px 14px 14px}
+.card.rep h3{font-size:18px;margin:0}
+.card.rep .stars{font-size:26px!important;letter-spacing:4px;margin:0 0 6px;line-height:1.2}
+.card.rep .rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin:4px 0 6px;font-size:13px}
+.card.rep .rows div{padding:5px 8px;border:0;background:#f1f5f3;border-radius:8px;gap:6px}
+.card.rep .rows div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card.rep .rows div b{white-space:nowrap;flex:none}
+.card.rep .rows div:last-child{grid-column:1/-1;background:#e1f2ee;font-size:14px}
+.card.rep .stamps{flex-wrap:wrap;gap:5px;margin:8px 0 6px}
+.card.rep .stamp{width:60px;height:60px;font-size:10.5px;border-width:2px;line-height:1.2}
+.card.rep .stamp.on{border-width:4px}
+.card.rep .stamp small{font-size:8px}
+.card.rep p{font-size:13px;margin:0 0 8px;line-height:1.45}
+.card.rep .fact{font-size:13px;padding:8px 10px;margin-bottom:10px;line-height:1.45}
+.card.rep .go{padding:13px 0}
 .opt.sel{background:#dff7f1;box-shadow:0 4px 0 #9fdccd}
 .stackv{position:relative;height:230px;margin:10px auto;width:150px;background:linear-gradient(#cfeaf5,#eaf8fb);border-radius:14px;overflow:hidden}
 .stackv .stk{position:absolute;left:55px;width:40px;top:0;bottom:0;background:repeating-linear-gradient(#d9dee1 0 40px,#e5484d 40px 52px)}
@@ -142,17 +176,50 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 .prog div{height:100%;width:0;background:var(--teal)}
 
 /* 시작 */
-#start{position:absolute;inset:0;z-index:40;background:linear-gradient(#c9eef7,#eafaf3);display:flex;align-items:center;justify-content:center;padding:20px}
-#start .box{width:100%;max-width:380px;text-align:center}
-#start .org{font-weight:800;color:var(--teal-d);font-size:15px;letter-spacing:.02em}
-#start h1{font-size:34px;line-height:1.2;margin:8px 0 6px}
-#start .sub{color:#3c5960;font-size:15px;margin-bottom:22px;line-height:1.5}
-#start input{width:100%;padding:16px;border-radius:16px;border:2px solid #b7d6d2;font-size:20px;text-align:center;font-weight:700;background:#fff;outline:none}
-#start input:focus{border-color:var(--teal)}
-#badge{margin:16px auto 18px;width:210px;background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(0,60,60,.16);overflow:hidden}
-#badge .top{background:var(--teal);color:#fff;font-size:12px;font-weight:800;padding:7px}
-#badge .face{font-size:44px;padding:10px 0 0}
-#badge .nm{font-size:20px;font-weight:800;padding:4px 8px 12px;word-break:keep-all}
+#start{position:absolute;inset:0;z-index:40;background:linear-gradient(#e6f2f2 0%,#eef6f2 60%,#eaf4ee 100%);display:flex;align-items:center;justify-content:center;padding:24px 24px 150px;overflow:auto}
+#start .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(32vh,250px);pointer-events:none}
+#start .petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#start .petals i{position:absolute;top:-4%;width:9px;height:7px;border-radius:60% 0 60% 0;background:#f5bfd1;opacity:.9;animation:spetal linear infinite}
+#start .petals i:nth-child(3n){background:#f9d6e2;width:7px;height:5px}
+@keyframes spetal{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(28px,52vh) rotate(180deg)}100%{transform:translate(-6px,104vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#start .petals{display:none}}
+@media (min-aspect-ratio:1/1){#start{padding-bottom:120px}#start .scene{height:min(24vh,250px)}#start .pre{margin-top:10px}#start .bar{margin-top:16px}#start input{margin-top:16px}#badge{margin:12px auto 14px}#badge .face{width:52px;height:52px}}   /* 가로로 넓은 화면: 마을 그림과 겹치지 않게 조금 촘촘하게 */
+#start .box{position:relative;width:100%;max-width:360px;text-align:center;animation:sfade .7s ease-out both}
+@keyframes sfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#start .ic{width:46px;height:46px;color:#4f8c87;display:block;margin:0 auto}
+#start .org{color:#4f8c87;font-size:14px;letter-spacing:.14em;margin-top:12px}
+#start .pre{color:#7a9693;font-size:17px;margin-top:16px}
+#start h1{font-size:31px;font-weight:600;line-height:1.3;color:#2f4a4c;margin:2px 0 0;letter-spacing:.01em}
+#start .sub{color:#7a9693;font-size:15px;margin-top:12px;line-height:1.5}
+#start .bar{width:58%;height:4px;border-radius:2px;background:#d3e3e1;margin:22px auto 0;overflow:hidden}
+#start .bar i{display:block;height:100%;width:0;background:#4f8c87;border-radius:2px;animation:sbar 1.6s .3s ease-out forwards}
+@keyframes sbar{to{width:100%}}
+#start input{width:100%;margin-top:24px;padding:14px;border-radius:12px;border:1px solid #d3e3e1;font-size:18px;text-align:center;font-weight:600;color:#2f4a4c;background:#fff;outline:none;font-family:inherit}
+#start input::placeholder{color:#8fa9a6;font-weight:400}
+#start input:focus{border-color:#4f8c87}
+#badge{margin:16px auto 18px;width:190px;background:#fff;border:1px solid #d3e3e1;border-radius:14px;overflow:hidden}
+#badge .top{background:#d9eae7;color:#3f7570;font-size:12px;letter-spacing:.35em;padding:5px 0 5px .35em}
+#badge .face{width:64px;height:64px;display:block;margin:12px auto 0}
+#badge .nm{font-size:18px;font-weight:600;color:#2f4a4c;padding:4px 8px 14px;word-break:keep-all}
+#endScr{position:absolute;inset:0;z-index:45;background:linear-gradient(#e6f2f2 0%,#eef6f2 60%,#eaf4ee 100%);overflow:hidden}
+#endScr .wrap{position:absolute;inset:0;overflow:auto;display:flex;justify-content:center;padding:44px 24px 150px}
+#endScr .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(30vh,240px);pointer-events:none}
+#endScr .petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#endScr .petals i{position:absolute;top:-4%;width:9px;height:7px;border-radius:60% 0 60% 0;background:#f5bfd1;opacity:.9;animation:spetal linear infinite}
+#endScr .box{position:relative;width:100%;max-width:360px;text-align:center;animation:sfade .7s ease-out both;margin:auto 0}
+#endScr .tile{width:84px;height:84px;margin:0 auto;border-radius:24px;background:#f6faf9;border:1px solid #d3e3e1;display:flex;align-items:center;justify-content:center}
+#endScr .tile .ic{width:40px;height:40px;color:#4f8c87}
+#endScr .org{color:#7a9693;font-size:14px;letter-spacing:.14em;margin-top:18px}
+#endScr h2{font-size:27px;font-weight:600;line-height:1.35;color:#2f4a4c;margin:10px 0 0}
+#endScr .sub{color:#6f8c89;font-size:15px;line-height:1.75;margin-top:12px}
+#endScr .cert{display:block;width:78%;margin:22px auto 0;border-radius:10px;box-shadow:0 6px 22px rgba(47,74,76,.18)}
+#endScr .cap{color:#7a9693;font-size:13px;margin-top:8px}
+#endScr .nocert{margin-top:18px;background:#fff;border:1px solid #d3e3e1;border-radius:14px;padding:12px 12px 4px}
+#endScr .nocert p{color:#6f8c89;font-size:14px;margin:8px 0}
+#endScr .go{margin-top:24px;width:70%;background:#3d4f4b;color:#fff;box-shadow:0 6px 16px rgba(47,74,76,.25);border-radius:999px;font-weight:600}
+#endScr .again{display:block;margin:12px auto 0;background:rgba(255,255,255,.85);border:1px solid #d3e3e1;border-radius:999px;padding:8px 18px;color:#5f7d7a;font-size:14px;font-family:inherit;cursor:pointer}
+#start .go{background:#4f8c87;box-shadow:none;border-radius:14px;font-weight:600;letter-spacing:.04em}
+#start .go:active{background:#3f7570}
 #err{color:var(--warn);font-weight:700;font-size:13px;min-height:18px;margin-top:6px}
 .bw{display:flex;flex-direction:column;align-items:center}
 .bw .cap{width:32px;height:10px;background:#3b82c4;border-radius:4px 4px 0 0;transition:transform .2s}
@@ -187,6 +254,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 <div id="hud">
   <div id="quest"><span class="no" id="qno">임무</span><span id="qtx"></span></div>
   <div id="chips"></div>
+  <div id="pill"><button id="pExit" aria-label="퇴근하기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button><button id="pMap" aria-label="마을 지도"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13"/><path d="M15 7v13"/></svg></button><span>우리동네</span></div>
   <div id="timer"><span id="ttx"></span><button id="tskip">⏩ 빨리 감기</button></div>
   <div id="joy"><div id="knob"></div></div>
   <button id="wave" aria-label="인사하기">👋</button>
@@ -212,13 +280,56 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 <div id="mini"></div>
 
 <div id="start">
+  <svg class="scene" viewBox="0 0 390 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <defs>
+    <linearGradient id="sgRiver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e0ee"/><stop offset="1" stop-color="#9fd0e3"/></linearGradient>
+    <linearGradient id="sgHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8dc"/><stop offset="1" stop-color="#bfe0d0"/></linearGradient>
+    <g id="sgTree"><rect x="-2.2" y="0" width="4.4" height="20" rx="2" fill="#b58f70"/><path d="M0 8 l-7 -6 M0 12 l6 -7" stroke="#b58f70" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="-9" cy="-4" r="10" fill="#f7c9d8"/><circle cx="8" cy="-6" r="11" fill="#f4b6cb"/><circle cx="0" cy="-15" r="12" fill="#f9d6e2"/><circle cx="-2" cy="-3" r="9" fill="#f6c0d3"/><circle cx="12" cy="3" r="7" fill="#f9d6e2"/><circle cx="-13" cy="5" r="6" fill="#f4b6cb"/>
+      <circle cx="-4" cy="-17" r="3" fill="#fff" opacity=".55"/><circle cx="6" cy="-9" r="2.2" fill="#fff" opacity=".5"/></g>
+  </defs>
+  <path d="M-900 112 L-720 76 L-560 108 L-420 74 L-280 106 L-140 78 L-10 120 L40 82 L78 108 L122 70 L170 110 L230 76 L282 104 L330 72 L400 112 L520 80 L660 108 L800 72 L960 106 L1100 78 L1300 110 V240 H-900Z" fill="#dcebe6"/>
+  <path d="M-900 132 Q-700 110 -500 128 T-100 126 T-10 140 Q70 108 150 128 T300 122 T400 130 Q600 112 800 128 T1300 126 V240 H-900Z" fill="url(#sgHill)"/>
+  <g transform="translate(232 98)">
+    <rect x="0" y="12" width="96" height="46" rx="3" fill="#fbf8f1"/><rect x="-4" y="6" width="104" height="9" rx="3" fill="#4f8c87"/>
+    <rect x="30" y="-6" width="36" height="14" rx="2" fill="#fbf8f1"/><rect x="27" y="-10" width="42" height="6" rx="2" fill="#4f8c87"/>
+    <g fill="#cfe4ea"><rect x="8" y="22" width="12" height="9" rx="1.5"/><rect x="26" y="22" width="12" height="9" rx="1.5"/><rect x="58" y="22" width="12" height="9" rx="1.5"/><rect x="76" y="22" width="12" height="9" rx="1.5"/>
+      <rect x="8" y="37" width="12" height="9" rx="1.5"/><rect x="76" y="37" width="12" height="9" rx="1.5"/></g>
+    <rect x="40" y="36" width="16" height="22" rx="2" fill="#c7dcd8"/><rect x="36" y="27" width="24" height="5" rx="1.5" fill="#4f8c87" opacity=".85"/>
+  </g>
+  <path d="M-900 168 Q-500 150 -10 172 Q90 150 200 166 T400 160 Q800 148 1300 166 V240 H-900Z" fill="#c4e3cf"/>
+  <path d="M120 240 Q150 200 190 186 Q215 177 232 160" stroke="#efe6d2" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <use href="#sgTree" transform="translate(-40 156) scale(1.05)"/><use href="#sgTree" transform="translate(-120 150) scale(1.2)"/><use href="#sgTree" transform="translate(-230 160) scale(.9)"/><use href="#sgTree" transform="translate(440 158) scale(1)"/><use href="#sgTree" transform="translate(520 148) scale(1.25)"/><use href="#sgTree" transform="translate(630 160) scale(.9)"/>
+  <use href="#sgTree" transform="translate(30 150) scale(1.15)"/>
+  <use href="#sgTree" transform="translate(86 160) scale(.95)"/>
+  <use href="#sgTree" transform="translate(356 150) scale(1.2)"/>
+  <use href="#sgTree" transform="translate(206 146) scale(.7)"/>
+  <g transform="translate(150 178)">
+    <ellipse cx="0" cy="30" rx="13" ry="3" fill="#a9cdb9" opacity=".7"/>
+    <rect x="-7" y="18" width="5" height="12" rx="2.5" fill="#3d4f63"/><rect x="2" y="18" width="5" height="12" rx="2.5" fill="#3d4f63"/>
+    <path d="M-11 22 Q-12 4 0 3 Q12 4 11 22 Z" fill="#ffffff" stroke="#cfdedb"/>
+    <path d="M-4 4 L0 12 L4 4" stroke="#cfdedb" fill="none"/>
+    <path d="M10 9 Q16 12 17 6" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <rect x="15.5" y="-4" width="4.5" height="12" rx="2.2" fill="#e8f6f3" stroke="#4f8c87" stroke-width="1.2"/><rect x="16.2" y="2" width="3.1" height="5" rx="1.5" fill="#7fd0c2"/>
+    <circle cx="0" cy="-6" r="9" fill="#f7d6bd"/><path d="M-9 -7 Q-8 -17 0 -16 Q9 -16 9 -7 Q5 -11 0 -11 Q-5 -11 -9 -7Z" fill="#3b2f2a"/>
+    <circle cx="-3.2" cy="-5" r="1.1" fill="#3b2f2a"/><circle cx="3.2" cy="-5" r="1.1" fill="#3b2f2a"/><path d="M-2 -1.5 Q0 0 2 -1.5" stroke="#c97b6b" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <circle cx="-5.5" cy="-2.5" r="1.6" fill="#f5b5b0" opacity=".7"/><circle cx="5.5" cy="-2.5" r="1.6" fill="#f5b5b0" opacity=".7"/>
+  </g>
+  <path d="M-900 208 Q-450 198 -10 212 Q100 200 200 210 T400 206 Q850 196 1300 208 V240 H-900Z" fill="url(#sgRiver)"/>
+  <path d="M-420 224 h30 M-260 230 h26 M-110 220 h34 M30 222 h26 M120 228 h34 M240 220 h30 M320 230 h24 M460 222 h30 M600 230 h28 M760 220 h34" stroke="#e4f4fa" stroke-width="2" stroke-linecap="round"/>
+  <path d="M-900 206 Q-450 196 -10 210 Q100 198 200 208 T400 204 Q850 194 1300 206" stroke="#d8ecd9" stroke-width="3" fill="none"/>
+</svg>
+  <div class="petals" aria-hidden="true"><i style="left:8%;animation-delay:0s;animation-duration:9s"></i><i style="left:22%;animation-delay:3s;animation-duration:11s"></i><i style="left:37%;animation-delay:6s;animation-duration:10s"></i><i style="left:55%;animation-delay:1.5s;animation-duration:12s"></i><i style="left:70%;animation-delay:4.5s;animation-duration:9.5s"></i><i style="left:84%;animation-delay:2s;animation-duration:11s"></i><i style="left:93%;animation-delay:7s;animation-duration:10s"></i><i style="left:46%;animation-delay:8s;animation-duration:13s"></i><i style="left:15%;animation-delay:9.5s;animation-duration:12s"></i></div>
   <div class="box">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14"/><path d="M6 18h2"/><path d="M7 18v3"/><path d="M9 11l3 3l6 -6l-3 -3z"/><path d="M10.5 12.5l-1.5 1.5"/><path d="M17 3l3 3"/><path d="M12 21a6 6 0 0 0 3.715 -10.712"/></svg>
     <div class="org" id="sorg"></div>
-    <h1>나는야<br>보건환경연구원</h1>
-    <div class="sub">연구원이 되어 강물을 뜨고, 실험하고, 보고해 보세요</div>
-    <input id="nm" maxlength="6" placeholder="이름을 알려주세요" autocomplete="off" enterkeyhint="done">
+    <div class="pre">나는야</div>
+    <h1>우리동네<br>새내기 연구원</h1>
+    <div class="sub">우리 동네 곳곳을 검사해 보세요</div>
+    <div class="bar"><i></i></div>
+    <input id="nm" maxlength="6" placeholder="이름을 적어 주세요" autocomplete="off" enterkeyhint="done">
     <div id="err"></div>
-    <div id="badge"><div class="top">사 원 증</div><div class="face">🧑‍🔬</div><div class="nm" id="bnm">새내기 연구원</div></div>
+    <div id="badge"><div class="top">사원증</div><svg class="face" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 45c0-8 6.5-13 14-13s14 5 14 13" stroke="#7a9693" stroke-width="2"/><path d="M13.5 34.2L19 41l5.5-6.8" stroke="#7a9693" stroke-width="2"/><path d="M19 41v4" stroke="#7a9693" stroke-width="2"/><circle cx="19" cy="22" r="8" stroke="#7a9693" stroke-width="2"/><path d="M43 21v16a3 3 0 0 1-6 0V21" stroke="#4f8c87" stroke-width="2"/><path d="M36 21h8" stroke="#4f8c87" stroke-width="2"/><path d="M37 31h6" stroke="#9fd8cf" stroke-width="5"/></svg><div class="nm" id="bnm">새내기 연구원</div></div>
     <button class="go" id="enter">출근하기</button>
   </div>
 </div>
@@ -231,7 +342,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ───────── 바꾸기 쉬운 설정 ───────── */
 const CONFIG = {
-  ORG: '광주 보건환경연구원',   // 기관 이름. 시작 화면, 임명장에 쓰여요
+  ORG: '광주보건환경연구원',   // 기관 이름. 시작 화면, 임명장에 쓰여요
   ENV_BUILDING: '환경동',
   DEPT_WATER: '물환경조사과',          // 실제 과 이름으로 바꾸세요
   WAIT_SEC: 30,                      // 분석 결과 기다리는 시간(초)
@@ -307,7 +418,7 @@ function label(text,o={}){
 const RIVER_X1=120, RIVER_X2=140, ROAD_Z=15, ROAD_W=8;
 flat(300,380,0x9fd18b,-30,0,-40).material=texMat(TEX.grass,60,76);   // 서쪽 땅
 flat(70,380,0x9fd18b,175,0,-40).material=texMat(TEX.grass,14,76);    // 강 건너 땅
-// 북쪽 영산강과 벚꽃길
+// 북쪽 광주천과 벚꽃길
 const nriver=flat(380,24,0x4fa8e0,20,0.09,-104); nriver.material=texMat(TEX.water,34.5,2,{transparent:true,opacity:.95});
 flat(380,2.4,0xd8cba6,20,0.06,-91); flat(380,2.4,0xd8cba6,20,0.06,-117);
 // 남쪽 끝에도 강과 벚꽃길이 있어요
@@ -319,7 +430,7 @@ const sriver=flat(330,24,0x4fa8e0,45,0.09,104); sriver.material=texMat(TEX.water
   spots.forEach(([x,z],i)=>{ const s=0.9+(i*37%10)/22; d.position.set(x,1.2*s,z); d.scale.set(s,2.4*s,s); d.rotation.set(0,0,0); d.updateMatrix(); tr.setMatrixAt(i,d.matrix);
     for(let j=0;j<4;j++){ const a=j*2.1+i, off=j?1.1*s:0, b=(j?1.25:1.6)*s; d.position.set(x+Math.cos(a)*off,2.4*s+(j?0.5:1.3)*s,z+Math.sin(a)*off); d.scale.set(b,b*0.8,b); d.rotation.set(0,i+j,0); d.updateMatrix(); bl.setMatrixAt(k,d.matrix); col.setHex(PINK[(i+j)%4]); bl.setColorAt(k,col); k++; } });
   tr.castShadow=bl.castShadow=true; bl.receiveShadow=true; scene.add(tr,bl); }
-box(0.18,1.7,0.18,0x7a5b3a,-8,0.85,-83.5); box(3,1.1,0.14,0xc9a26b,-8,1.95,-83.5); sign('🌸 영산강 벚꽃길',2.8,0.9,-8,1.95,-83.38,0,{bg:'#fff0f5',fg:'#a8326a'}); sign('🌸 영산강 벚꽃길',2.8,0.9,-8,1.95,-83.62,Math.PI,{bg:'#fff0f5',fg:'#a8326a'});
+box(0.18,1.7,0.18,0x7a5b3a,-8,0.85,-83.5); box(3,1.1,0.14,0xc9a26b,-8,1.95,-83.5); sign('🌸 광주천 벚꽃길',2.8,0.9,-8,1.95,-83.38,0,{bg:'#fff0f5',fg:'#a8326a'}); sign('🌸 광주천 벚꽃길',2.8,0.9,-8,1.95,-83.62,Math.PI,{bg:'#fff0f5',fg:'#a8326a'});
 const water=flat(22,220,0x4fa8e0,130,-1.1,0); water.material=texMat(TEX.water,2,18,{transparent:true,opacity:.92});
 flat(22,220,0x8a7a5c,130,-2.2,0);                       // 강바닥
 box(1,2.4,220,0x8fb07a,119.6,-1.2,0); box(1,2.4,220,0x8fb07a,140.4,-1.2,0);  // 강둑
@@ -381,7 +492,56 @@ flat(6,15,0xeadfc8,19,0.08,-21.5).material=texMat(TEX.slab,1.5,3.75); flat(14,4,
 flat(24,16,0x6a747a,44,0.08,-32).material=texMat(TEX.road,6,4); for(let i=0;i<8;i++){ flat(0.15,4.2,0xf4f4f4,34.4+i*2.6,0.12,-37); flat(0.15,4.2,0xf4f4f4,34.4+i*2.6,0.12,-27); }
 const PARKED=[[35.7,-37,0xffffff],[35.7,-27,0x2f3b46],[53.4,-37.5,0x9aa5aa]];   // 43.5와 48.7 자리는 임무 차량 두 대가 써요
 for(const [x,z,c] of PARKED){ box(1.8,0.7,3.8,c,x,0.65,z); box(1.6,0.6,2,0x2a3f55,x,1.3,z-0.2); }
-box(2.4,2.4,8,0xffffff,53.4,1.5,-29); box(2.42,0.5,8.02,0x2e9e6b,53.4,1.1,-29); box(2.42,0.7,7,0x2a3f55,53.4,2.1,-29);   // 버스
+// 대기환경 이동측정 버스: 흰 차체에 뒤쪽 파란 물결, 옆 창에 초미세먼지 전광판, 지붕에 시료 흡입구와 풍향풍속계, 앞쪽 지붕에 "대기오염 측정중" 전광판
+const BUS=(()=>{ const g=new THREE.Group(); g.position.set(53.4,0,-29); scene.add(g); const L=9, Wd=2.5, H=2.5, Y0=0.45;
+  const cvTex=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return {c,g:c.getContext('2d'),t}; };
+  const rr=(x,c,X,Y,W,Hh,r)=>{ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+W,Y,X+W,Y+Hh,r); x.arcTo(X+W,Y+Hh,X,Y+Hh,r); x.arcTo(X,Y+Hh,X,Y,r); x.arcTo(X,Y,X+W,Y,r); x.closePath(); if(c){ x.fillStyle=c; x.fill(); } };
+  box(Wd,H,L,0xf7f9fa,0,Y0+H/2,0,g); box(Wd+0.02,0.32,L+0.02,0x4a5560,0,Y0+0.16,0,g);   // 차체와 아랫단
+  // 옆면 그림: 앞쪽이 그림의 어느 쪽에 오는지 면마다 달라요
+  const sides=[], drawSide=(S,frontRight,f)=>{ const {g:x,c}=S, W=c.width, Hc=c.height, fx=v=>frontRight?v:W-v, F=(a,b)=>frontRight?[a,b]:[W-a-b,b];
+    x.clearRect(0,0,W,Hc); x.fillStyle='#f7f9fa'; x.fillRect(0,0,W,Hc);
+    x.save(); const gr=x.createLinearGradient(fx(0),0,fx(W*0.55),0); gr.addColorStop(0,'#1d5fc4'); gr.addColorStop(1,'#8cc4f2'); x.fillStyle=gr;   // 뒤쪽 파란 물결
+    x.beginPath(); x.moveTo(fx(0),Hc*0.56); x.lineTo(fx(W*0.18),Hc*0.56); x.quadraticCurveTo(fx(W*0.34),Hc*0.7,fx(W*0.52),Hc*0.9); x.lineTo(fx(W*0.52),Hc); x.lineTo(fx(0),Hc); x.closePath(); x.fill();
+    x.fillStyle='rgba(140,196,242,.55)'; x.beginPath(); x.moveTo(fx(W*0.2),Hc*0.56); x.quadraticCurveTo(fx(W*0.38),Hc*0.66,fx(W*0.6),Hc*0.9); x.lineTo(fx(W*0.56),Hc*0.9); x.quadraticCurveTo(fx(W*0.36),Hc*0.69,fx(W*0.17),Hc*0.6); x.fill(); x.restore();
+    const [wx,ww]=F(W*0.03,W*0.84); rr(x,'#1e2a33',wx,Hc*0.14,ww,Hc*0.38,10);   // 창문 띠
+    const [dx]=F(W*0.88,W*0.09); rr(x,'#26333d',dx,Hc*0.14,W*0.09,Hc*0.66,6);   // 앞문
+    for(let i=1;i<5;i++){ const [px]=F(W*0.03+ww*i/5,4); x.fillStyle='#0f171d'; x.fillRect(px,Hc*0.14,4,Hc*0.38); }
+    // 창문 속 전광판: 초미세먼지 / 미세먼지 번갈아
+    const [lx,lw]=F(W*0.22,W*0.56); rr(x,'#05090c',lx,Hc*0.17,lw,Hc*0.32,8); const v=f?{n:'미세먼지',u:'(PM10)',val:'32 ㎍/㎥',st:'좋음',col:'#5fd3ff'}:{n:'초미세먼지',u:'(PM2.5)',val:'18 ㎍/㎥',st:'보통',col:'#47e07a'};
+    x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#ffffff'; x.font=`bold ${Hc*0.085}px ${FONT}`; x.fillText(v.n,lx+lw*0.25,Hc*0.27); x.font=`bold ${Hc*0.07}px ${FONT}`; x.fillText(v.u,lx+lw*0.25,Hc*0.39);
+    x.fillStyle=v.col; x.font=`bold ${Hc*0.085}px ${FONT}`; x.fillText(v.val,lx+lw*0.62,Hc*0.27); x.fillText(v.st,lx+lw*0.62,Hc*0.4);
+    x.beginPath(); x.arc(lx+lw*0.88,Hc*0.33,Hc*0.09,0,7); x.fill(); x.fillStyle='#05090c'; x.beginPath(); x.arc(lx+lw*0.88-Hc*0.03,Hc*0.31,Hc*0.012,0,7); x.arc(lx+lw*0.88+Hc*0.03,Hc*0.31,Hc*0.012,0,7); x.fill();
+    x.strokeStyle='#05090c'; x.lineWidth=Hc*0.012; x.beginPath(); x.arc(lx+lw*0.88,Hc*0.34,Hc*0.04,0.3,Math.PI-0.3); x.stroke();
+    x.fillStyle='#1f5fbf'; x.font=`bold ${Hc*0.1}px ${FONT}`; x.textAlign=frontRight?'right':'left'; x.fillText('대기환경 이동측정',frontRight?W*0.85:W*0.15,Hc*0.66);   // 차 이름
+    x.fillStyle='#ffffff'; x.font=`bold ${Hc*0.065}px ${FONT}`; x.textAlign=frontRight?'left':'right'; x.fillText('광주보건환경연구원',frontRight?W*0.03:W*0.97,Hc*0.07+2);
+    x.fillStyle='#1f5fbf'; x.fillText('광주보건환경연구원',frontRight?W*0.03:W*0.97,Hc*0.07); S.t.needsUpdate=true; };
+  for(const s of [-1,1]){ const S=cvTex(1024,284), m=new THREE.Mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshBasicMaterial({map:S.t})); m.position.set(s*(Wd/2+0.012),Y0+H/2,0); m.rotation.y=s*Math.PI/2; g.add(m); S.fr=s<0; drawSide(S,S.fr,false); sides.push(S); }
+  // 앞면: 큰 유리창, 위쪽 행선판, 전조등, 범퍼
+  { const S=cvTex(256,256), x=S.g; x.fillStyle='#f7f9fa'; x.fillRect(0,0,256,256); rr(x,'#1e2a33',14,40,228,112,12); x.fillStyle='rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(40,48); x.lineTo(110,48); x.lineTo(60,140); x.lineTo(24,140); x.fill();
+    rr(x,'#05090c',40,12,176,22,4); x.fillStyle='#ffb020'; x.font=`bold 15px ${FONT}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText('대기환경 이동측정',128,24);
+    rr(x,'#3a444c',70,188,116,26,6); for(const hx of [18,204]){ rr(x,'#fff6d8',hx,176,34,18,5); } rr(x,'#4a5560',0,226,256,30,0); x.fillStyle='#e8eef0'; x.fillRect(96,232,64,16); x.fillStyle='#2b3036'; x.font=`bold 11px ${FONT}`; x.fillText('광주 70 보 1603',128,240);
+    S.t.needsUpdate=true; const m=new THREE.Mesh(new THREE.PlaneGeometry(Wd,H),new THREE.MeshBasicMaterial({map:S.t})); m.position.set(0,Y0+H/2,L/2+0.012); g.add(m); }
+  // 뒷면
+  { const S=cvTex(256,256), x=S.g; x.fillStyle='#f7f9fa'; x.fillRect(0,0,256,256); rr(x,'#1e2a33',28,30,200,80,10); x.fillStyle='#1f5fbf'; x.font=`bold 20px ${FONT}`; x.textAlign='center'; x.fillText('대기환경 이동측정',128,150);
+    for(const hx of [10,222]) rr(x,'#d63a3a',hx,170,24,40,5); rr(x,'#4a5560',0,226,256,30,0); S.t.needsUpdate=true; const m=new THREE.Mesh(new THREE.PlaneGeometry(Wd,H),new THREE.MeshBasicMaterial({map:S.t})); m.position.set(0,Y0+H/2,-L/2-0.012); m.rotation.y=Math.PI; g.add(m); }
+  // 바퀴와 옆거울
+  for(const z of [L/2-1.7,-L/2+1.9]) for(const s of [-1,1]){ const w=cyl(0.5,0.5,0.34,0x22272b,s*(Wd/2-0.1),0.5,z,g,18); w.rotation.z=Math.PI/2; const h=cyl(0.26,0.26,0.36,0xb9c1c6,s*(Wd/2-0.1),0.5,z,g,14); h.rotation.z=Math.PI/2; }
+  for(const s of [-1,1]){ box(0.08,0.06,0.45,0x2b3036,s*(Wd/2+0.2),Y0+2.1,L/2-0.1,g); box(0.1,0.42,0.22,0x2b3036,s*(Wd/2+0.42),Y0+1.85,L/2+0.06,g); }
+  // 지붕: 장비함, 시료 흡입구, 풍향풍속계, 앞쪽 전광판
+  const RY=Y0+H; box(2.1,0.32,6.2,0xe9eef0,0,RY+0.16,-0.6,g); box(2.14,0.05,6.24,0xc9d3d7,0,RY+0.34,-0.6,g);
+  for(const [x,z] of [[-0.5,-2.6],[0.45,-1.4],[-0.4,0.4],[0.5,1.6]]){ cyl(0.07,0.07,0.6,0xd8dee2,x,RY+0.62,z,g,10); cyl(0.2,0.2,0.08,0xeef2f4,x,RY+0.95,z,g,16); cyl(0.12,0.2,0.1,0xeef2f4,x,RY+0.88,z,g,16); }
+  const mast=new THREE.Group(); mast.position.set(0.2,RY+0.34,-3.2); g.add(mast); cyl(0.05,0.05,1.9,0xb9c1c6,0,0.95,0,mast,8); box(0.9,0.05,0.05,0xb9c1c6,0,1.7,0,mast);
+  const cups=new THREE.Group(); cups.position.set(-0.45,1.85,0); mast.add(cups); cyl(0.02,0.02,0.3,0x9aa5aa,0,-0.12,0,cups,6); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2, c=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8,0,Math.PI*2,0,Math.PI/2),mat(0xeef2f4)); c.rotation.z=Math.PI/2; c.position.set(Math.cos(a)*0.16,0,Math.sin(a)*0.16); cups.add(c); box(0.16,0.015,0.015,0x9aa5aa,Math.cos(a)*0.08,0,Math.sin(a)*0.08,cups).rotation.y=-a; }
+  const vane=new THREE.Group(); vane.position.set(0.45,1.85,0); mast.add(vane); box(0.04,0.04,0.45,0x9aa5aa,0,0,0,vane); box(0.02,0.16,0.14,0xeef2f4,0,0,-0.24,vane); cyl(0.03,0.07,0.1,0xeef2f4,0,0,0.25,vane,8).rotation.x=Math.PI/2;
+  cyl(0.14,0.14,0.26,0xeef2f4,0,1.98,0,mast,12); cyl(0.17,0.17,0.04,0xdfe6ea,0,2.13,0,mast,12);
+  const board=cvTex(512,128), bm=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.5),new THREE.MeshBasicMaterial({map:board.t})); box(2.14,0.62,0.18,0x2b3036,0,RY+0.75,L/2-0.55,g); bm.position.set(0,RY+0.75,L/2-0.455); g.add(bm);
+  for(const s of [-1,1]) box(0.06,0.42,0.06,0x8f979c,s*0.8,RY+0.25,L/2-0.55,g);
+  const drawBoard=f=>{ const x=board.g; x.fillStyle='#030605'; x.fillRect(0,0,512,128); x.fillStyle='#46f06a'; x.textAlign='center'; x.textBaseline='middle'; x.font=`bold 44px ${FONT}`;
+    x.fillText(f?'PM10 : 32 ㎍/㎥':'대기오염 측정중',256,64); for(let i=0;i<512;i+=4){ x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(i,0,1,128); } board.t.needsUpdate=true; };
+  drawBoard(false);
+  return {g,sides,drawSide,drawBoard,cups,vane,f:false,t:0}; })();
+function busTick(dt){ if(Math.hypot(player.g.position.x-53,player.g.position.z+29)>70) return; const B=BUS;
+  B.cups.rotation.y+=dt*6; B.vane.rotation.y=Math.sin(time*0.4)*0.6; B.t+=dt; if(B.t>3.2){ B.t=0; B.f=!B.f; B.sides.forEach(S=>B.drawSide(S,S.fr,B.f)); B.drawBoard(B.f); } }   // 3초마다 전광판 글자가 바뀌어요
 // 정원 정자
 for(const [x,z] of [[-27.2,4.8],[-24.8,4.8],[-27.2,7.2],[-24.8,7.2]]) cyl(0.12,0.12,2.4,0x7a5b3a,x,1.2,z,scene,6);
 { const m=new THREE.Mesh(new THREE.ConeGeometry(2.5,1,4),mat(0x6b5b4a)); m.rotation.y=Math.PI/4; m.position.set(-26,2.9,6); scene.add(m); }
@@ -417,7 +577,7 @@ function floorAt(x,z){ if(z<ROOF.z0||z>ROOF.z1||x<ROOF.x0||x>ROOF.sx1) return 0;
 // 벚꽃나무 밑 의자: 가까이 가면 앉아서 쉴 수 있어요. ry는 앉았을 때 바라보는 방향이에요.
 const BENCHES=[{x:-83,z:-24.6,ry:0},{x:-79.9,z:-28.6,ry:Math.PI/2},{x:-86,z:-30.6,ry:-2.3},
   ...[-75.25,-55.75,-36.25,-10.25,9.25,28.75,54.75,80.75].map(x=>({x,z:-88.3,ry:Math.PI})),
-  ...[-55.75,-29.75,2.75,28.75,61.25,87.25].map(x=>({x,z:88.3,ry:0}))];   // 남쪽 강 벚꽃길 의자 6개   // 영산강 벚꽃길: 나무 사이에서 강을 바라보는 의자 8개
+  ...[-55.75,-29.75,2.75,28.75,61.25,87.25].map(x=>({x,z:88.3,ry:0}))];   // 남쪽 강 벚꽃길 의자 6개   // 광주천 벚꽃길: 나무 사이에서 강을 바라보는 의자 8개
 for(const b of BENCHES){ const g=new THREE.Group(); g.position.set(b.x,0,b.z); g.rotation.y=b.ry; scene.add(g);
   for(const z of [-0.18,0.02,0.22]) box(2.2,0.08,0.17,0xa9743f,0,0.5,z,g); for(const y of [0.78,1.0]) box(2.2,0.16,0.07,0xa9743f,0,y,-0.32,g);
   for(const x of [-0.95,0.95]){ box(0.09,0.5,0.5,0x4a4f55,x,0.25,0,g); box(0.09,0.75,0.09,0x4a4f55,x,0.82,-0.32,g); } }
@@ -429,8 +589,17 @@ const FISH=Array.from({length:9},(_,i)=>{ const g=new THREE.Group(), col=[0xc7d3
   const pv=new THREE.Group(); pv.add(g); pv.scale.setScalar(1.9); pv.visible=false; scene.add(pv);   // 멀리서도 보이게 조금 크게
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.5,0.62,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.8,depthWrite:false})); ring.rotation.x=-Math.PI/2; ring.visible=false; scene.add(ring);
   return {pv,g,ring,next:1+i*0.7,t0:-1,x:0,z:0,y:0,len:2.4,h:1.4,dur:0.95}; });
-// 영산강 벚꽃길 꽃잎: 연구원이 있는 쪽 벚나무 아래로 계속 떨어져요 (꽃잎 수를 아끼려고 연구원을 따라다녀요)
-const PETALS_R=Array.from({length:56},(_,i)=>{ const m=box(0.14,0.02,0.1,i%2?0xf7b6cf:0xfbdbe8,-30+i*1.1,0.5+(i*37%70)/10,-90+(i*13%70)/10); m.userData.ph=i*1.7; return m; });
+// 광주천 벚꽃길 꽃잎: 끝이 살짝 파인 벚꽃잎 모양이 하늘하늘 흔들리며 떨어지고, 강물에 앉으면 물결 따라 흘러가요 (꽃잎 300장이 연구원 주변을 따라다녀요)
+const PETALS_R=(()=>{ const N=300;
+  const cvs=document.createElement('canvas'); cvs.width=cvs.height=64; const g=cvs.getContext('2d');   // 꽃잎 그림: 아래는 뾰족, 위는 둥글고 가운데가 살짝 파였어요
+  g.beginPath(); g.moveTo(32,62); g.bezierCurveTo(8,48,2,22,14,8); g.quadraticCurveTo(24,2,30,12); g.lineTo(32,17); g.lineTo(34,12); g.quadraticCurveTo(40,2,50,8); g.bezierCurveTo(62,22,56,48,32,62); g.closePath();
+  const gr=g.createRadialGradient(32,46,2,32,30,34); gr.addColorStop(0,'#f6a9c3'); gr.addColorStop(.45,'#fbd3e1'); gr.addColorStop(1,'#fff3f7'); g.fillStyle=gr; g.fill();
+  g.strokeStyle='rgba(240,150,180,.35)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(32,58); g.lineTo(32,24); g.stroke();
+  const tex=new THREE.CanvasTexture(cvs); tex.colorSpace=THREE.SRGBColorSpace;
+  const geo=new THREE.PlaneGeometry(0.17,0.2,4,4), pa=geo.attributes.position; for(let i=0;i<pa.count;i++){ const x=pa.getX(i)/0.085, y=pa.getY(i)/0.1; pa.setZ(i,0.035*x*x-0.015*y*y); } geo.computeVertexNormals();   // 오목하게 휜 꽃잎
+  const m=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.35,side:THREE.DoubleSide}),N); m.frustumCulled=false; scene.add(m);
+  const col=new THREE.Color(); for(let i=0;i<N;i++) m.setColorAt(i,col.setHex([0xffffff,0xfff0f5,0xffe3ec,0xfff8fa][i%4]));
+  const st=Array.from({length:N},()=>({st:'off',x:0,y:0,z:0,ph:0,w:1,A:0.6,vy:0.3,sp:1,ry:0,tilt:0,life:0,s:1})); return {m,st,d:new THREE.Object3D()}; })();
 // 서쪽 산과 터널: 큰길이 서쪽으로 이어져 산속 터널로 들어가요. 농산물 트럭이 이 터널로 드나들어요.
 { flat(22,ROAD_W,0x59646b,-91,0.08,ROAD_Z).material=texMat(TEX.road,5.5,2); for(let x=-97;x<-77;x+=7) flat(3,0.25,0xf4f4f4,x,0.12,ROAD_Z);
   for(const [x,z,r,hh,c] of [[-133,15,35,32,0x6f9f7c],[-128,-22,26,22,0x7dae86],[-130,50,28,25,0x7dae86]]){ const m=new THREE.Mesh(new THREE.ConeGeometry(r,hh,8),new THREE.MeshLambertMaterial({color:c,flatShading:true})); m.position.set(x,hh/2-1.5,z); m.rotation.y=0.4; scene.add(m); }
@@ -502,89 +671,47 @@ setDust('--','#7fd3ff','측정 전');
   box(0.15,2.2,0.15,0x7c878d,14.6,1.1,63.4); panel2('옥상 측정소 · 계단으로 올라가요',5.4,0.8,14.6,2.4,63.4,{bg:'#e6f1fb',fg:'#0c447c'}); }
 box(9,3.2,6,0xffe9a8,-90,1.6,-26); box(9.4,0.4,6.4,0xff8fa3,-90,3.4,-26); for(const x of [-93,-87]) box(1.4,1.4,0.1,0x7fd3e6,x,1.8,-22.95); box(1.4,2.2,0.1,0x8a5a2b,-90,1.1,-22.95); panel2('정원어린이집',4.4,0.8,-90,2.75,-22.9,{bg:'#fff0f5',fg:'#a8326a'});
 // 강 건너 푸른들 골프장 (산업폐수과 골프장 농약 검사). 클럽하우스, 두 홀(티, 페어웨이, 그린, 벙커, 깃발), 빗물을 모으는 저류지와 강으로 나가는 최종 유출구가 있어요.
-const GOLF={x0:140.5,x1:190,z0:-90,z1:10, golfers:[], flags:[], ball:null, sprays:[], drops:[], talk:4};
+const GOLF={x0:140.5,x1:190,z0:-90,z1:10, golfers:[], flags:[], ball:null};
 const inGolf=(x,z)=>x>GOLF.x0&&x<GOLF.x1&&z>GOLF.z0&&z<GOLF.z1;
-const GOLF_SAY=['잔디가 병들지 않게 약을 뿌려요','약은 정해진 만큼만 써야 해요','연구원님이 흙을 검사해 주니 안심이에요','비가 오면 약이 저류지로 흘러가요','쓰면 안 되는 약은 절대 안 써요!'];
-{ const L=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
-  const disc=(r,col,x,y,z,sx=1,sz=1)=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(r,36),mat(col)); m.rotation.x=-Math.PI/2; m.scale.set(sx,sz,1); m.position.set(x,y,z); scene.add(m); return m; };
-  // 러프: 골프장 전체에 깔린 조금 짙은 잔디. 그 위에 밝은 페어웨이와 그린이 올라가요
-  flat(49.5,99.4,0x7ab863,165.25,0.045,-40.2);
+{ const disc=(r,col,x,y,z,sx=1,sz=1)=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(r,36),mat(col)); m.rotation.x=-Math.PI/2; m.scale.set(sx,sz,1); m.position.set(x,y,z); scene.add(m); return m; };
   // 클럽하우스: 크림색 벽, 초록 지붕, 앞쪽 유리창
   box(12,4.6,10,0xf3ead8,160,2.3,-45); box(13.2,0.5,11.2,0x2f6b4f,160,4.85,-45); box(8,1.6,6,0xf3ead8,160,5.9,-46); box(8.8,0.4,6.8,0x2f6b4f,160,6.9,-46);
   for(let i=0;i<4;i++) box(2.2,2.2,0.08,0x9fd3e6,155+i*3.3,2.1,-39.96); for(const x of [153.6,166.4]) box(0.5,4.6,0.5,0xe2d6bd,x,2.3,-40.2);
   box(2.4,2.9,0.1,0x5b4632,160,1.45,-39.95); sign('푸른들 골프장 클럽하우스',7.4,0.8,160,3.85,-39.88,0,{bg:'#2f6b4f',fg:'#fff'});
-  // 입구 간판
+  // 입구 간판과 골프 카트
   box(0.2,2.6,0.2,0x7a5b3a,155.6,1.3,6.5); panel2('⛳ 푸른들 골프장',4.4,0.9,155.6,2.9,6.5,{bg:'#2f6b4f',fg:'#fff'});
-  // 골프 카트: 한 대는 클럽하우스 앞에 서 있고, 한 대는 카트 길을 따라 1번 홀을 오가요
-  const mkCart=(x,z,ry)=>{ const cart=new THREE.Group(); cart.position.set(x,0,z); cart.rotation.y=ry; scene.add(cart); box(1.4,0.5,2.4,0xffffff,0,0.6,0,cart); box(1.4,0.08,2.6,0x2f6b4f,0,2.0,0,cart); for(const [a,b] of [[-0.62,-1.15],[0.62,-1.15],[-0.62,1.15],[0.62,1.15]]){ box(0.06,1.4,0.06,0xdfe6ea,a,1.3,b,cart); const w=cyl(0.28,0.28,0.2,0x2b2b2b,a*1.1,0.28,b*0.75,cart); w.rotation.z=Math.PI/2; }
-    box(1.2,0.5,0.4,0x8a5a2b,0,1.05,-0.4,cart); box(0.5,0.9,0.5,0x3b82c4,0,1.2,-1.0,cart); return cart; };
-  mkCart(169.5,-38.5,-Math.PI/2);
-  // 카트 길: 클럽하우스 → 1번 홀 티, 클럽하우스 → 2번 홀
-  const PATH1=[[171.5,-38.3],[169,-33],[169,-4],[174,3.2]], PATH2=[[171.5,-38.3],[171,-50],[172.2,-57],[168,-66],[167,-71]];
-  for(const P of [[[166,-38.3],[171.5,-38.3]],PATH1,PATH2]) P.forEach((p,i)=>{ disc(0.85,0xd9cdb0,p[0],0.078,p[1]); if(!i) return; const q=P[i-1], dx=p[0]-q[0], dz=p[1]-q[1]; flat(1.7,Math.hypot(dx,dz),0xd9cdb0,(p[0]+q[0])/2,0.076,(p[1]+q[1])/2).rotation.z=Math.atan2(dx,dz); });
-  { const g=mkCart(PATH1[0][0],PATH1[0][1],0); const d=makePerson({coat:0xffd166,pants:0x2c3e63}); scene.remove(d.g); g.add(d.g); d.g.scale.setScalar(0.8); d.g.position.set(-0.3,0.45,0.2); d.legL.rotation.x=d.legR.rotation.x=-1.4; d.armL.rotation.x=d.armR.rotation.x=-1.0; GOLF.cart={g,path:PATH1,i:1,dir:1,wait:2}; }
-  // 홀: 높게 올린 티 → 굽은 줄무늬 페어웨이 → 그린(깃발과 홀컵), 둘레에 모래 벙커
-  const bez=(a,c,b,u)=>[(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]];
-  const hole=(tee,ctrl,green,num,par,len,bunkers,side)=>{ const [tx,tz]=tee, [gx,gz]=green, N=28, a0=Math.atan2(ctrl[0]-tx,ctrl[1]-tz);
-    for(let i=0;i<N;i++){ const p=bez(tee,ctrl,green,i/N), q=bez(tee,ctrl,green,(i+1)/N), dx=q[0]-p[0], dz=q[1]-p[1], w=6.4+5.2*Math.sin(Math.PI*(i+0.5)/N);
-      flat(w,Math.hypot(dx,dz)+0.3,(i>>1)%2?0x95d670:0x84c95f,(p[0]+q[0])/2,0.07+(i%2)*0.003,(p[1]+q[1])/2).rotation.z=Math.atan2(dx,dz); }
-    // 티: 두 단으로 올린 잔디 단, 티 마커, 안내판, 의자, 공 닦는 기둥
-    box(4.8,0.24,3.6,0x5fae4f,tx,0.12,tz).rotation.y=a0; box(4.2,0.1,3,0x7fcf63,tx,0.29,tz).rotation.y=a0;
-    for(const s of [-1,1]){ const k=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),mat(num===1?0xe5484d:0x3b82c4)); k.position.set(tx+Math.cos(a0)*s*1.5,0.5,tz-Math.sin(a0)*s*1.5); scene.add(k); }
-    const sx=tx+side*3.6, sz=tz-Math.cos(a0)*0.2; box(0.16,1.7,0.16,0x7a5b3a,sx,0.85,sz); panel2(`${num}번 홀 · 파 ${par} · ${len} m`,3.6,0.8,sx,2.0,sz,{bg:'#2f6b4f',fg:'#fff'});
-    box(1.8,0.12,0.5,0xc9a26b,sx,0.5,sz+1.6); for(const d of [-0.7,0.7]) box(0.12,0.5,0.4,0x8a6f52,sx+d,0.25,sz+1.6); cyl(0.1,0.1,1.1,0x8d979d,sx+side*1.2,0.55,sz,scene,8); cyl(0.2,0.2,0.3,0xe5484d,sx+side*1.2,1.2,sz,scene,10);
-    // 그린: 둘레 프린지, 콩 모양 그린, 홀컵과 번호 깃발
-    disc(6.2,0x7fcf63,gx,0.09,gz,1.1,0.92); disc(3.6,0x7fcf63,gx+side*2.4,0.092,gz+2.2); disc(4.9,0x5ec26a,gx,0.11,gz,1.1,0.92); disc(3.1,0x5ec26a,gx+side*2.4,0.112,gz+2.2); disc(0.22,0x1d2a22,gx,0.125,gz);
-    cyl(0.05,0.05,3.2,0xf4f5f3,gx,1.6,gz,scene,8); const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.7),new THREE.MeshLambertMaterial({color:num===1?0xe5484d:0xffc53d,side:THREE.DoubleSide})); f.position.set(gx+0.55,2.85,gz); scene.add(f); GOLF.flags.push(f);
-    // 벙커: 잔디 턱 안에 밝은 모래, 고르개 하나
-    for(const [bx,bz,r,s] of bunkers){ disc(r+0.4,0x5c9c4c,bx,0.115,bz,1,s); disc(r*0.75+0.35,0x5c9c4c,bx+r*0.8,0.117,bz+r*0.35); disc(r,0xf1e4ba,bx,0.13,bz,1,s); disc(r*0.75,0xf1e4ba,bx+r*0.8,0.132,bz+r*0.35);
-      const rk=box(0.05,0.05,1.3,0x8a6f52,bx-0.2,0.17,bz); rk.rotation.y=0.7; box(0.5,0.06,0.06,0x8a6f52,bx-0.2+Math.sin(0.7)*0.65,0.17,bz+Math.cos(0.7)*0.65).rotation.y=0.7; } };
-  hole([178,4],[182.5,-12],[178,-29],1,4,320,[[171.5,-26.5,1.8,1.5],[184.5,-32,1.4,1.2],[185.5,-10,1.6,1.3]],1);
-  hole([176,-56],[181,-69],[171,-81],2,3,150,[[179.5,-79,1.7,1.4],[164.5,-75,1.4,1.6],[183.5,-62,1.4,1.2]],1);
-  // 연습 그린: 클럽하우스 옆에서 퍼팅을 연습해요
-  disc(3.6,0x7fcf63,176,0.09,-45.5); disc(3,0x5ec26a,176,0.11,-45.5); for(const [x,z,c] of [[175,-46.4,0xe5484d],[177.2,-44.6,0x3b82c4],[176.3,-47,0xffc53d]]){ disc(0.14,0x1d2a22,x,0.125,z); cyl(0.025,0.025,1,0xf4f5f3,x,0.5,z,scene,6); box(0.34,0.22,0.02,c,x+0.18,0.86,z); }
-  // 경계 말뚝(OB)과 둔덕
-  for(let z=-33;z<=8;z+=5.5) cyl(0.07,0.07,0.9,0xffffff,154.6,0.45,z,scene,6);
-  for(const [x,z,r] of [[186.5,-21,5],[186.5,-46,6],[186,-72,4.5],[160,-86,4.5],[158.5,-22,5.5],[158,-6,4],[164,-12,3.5]]){ const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,10,0,Math.PI*2,0,Math.PI/2),L(0x6aa858)); m.scale.y=0.2; m.position.set(x,0.02,z); scene.add(m); }
-  // 저류지: 골프장에 내린 빗물이 모였다가, 관을 따라 강으로 나가요(최종 유출구). 가운데 분수가 있어요
+  { const cart=new THREE.Group(); cart.position.set(169.5,0,-38.5); cart.rotation.y=Math.PI/2; scene.add(cart); box(1.4,0.5,2.4,0xffffff,0,0.6,0,cart); box(1.4,0.08,2.6,0x2f6b4f,0,2.0,0,cart); for(const [x,z] of [[-0.62,-1.15],[0.62,-1.15],[-0.62,1.15],[0.62,1.15]]){ box(0.06,1.4,0.06,0xdfe6ea,x,1.3,z,cart); const w=cyl(0.28,0.28,0.2,0x2b2b2b,x*1.1,0.28,z*0.75,cart); w.rotation.z=Math.PI/2; }
+    box(1.2,0.5,0.4,0x8a5a2b,0,1.05,0.4,cart); box(0.5,0.9,0.5,0x3b82c4,0,1.2,1.0,cart); }
+  // 홀: 티잉 그라운드 → 줄무늬 페어웨이 → 그린(깃발과 홀컵), 둘레에 벙커
+  const hole=(tee,green,w,num,bunkers)=>{ const [tx,tz]=tee, [gx,gz]=green, dx=gx-tx, dz=gz-tz, L=Math.hypot(dx,dz), a=Math.atan2(dx,dz), N=Math.max(4,Math.round(L/2.6));
+    for(let i=0;i<N;i++){ const u=(i+0.5)/N, m=flat(w,L/N+0.02,i%2?0x8fd16a:0x7fc65c,tx+dx*u,0.07,tz+dz*u); m.rotation.z=a; }
+    const t=flat(4.2,3,0x6fbf5a,tx,0.1,tz); t.rotation.z=a; for(const s of [-1,1]) { const k=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8),mat(num===1?0xe5484d:0x3b82c4)); k.position.set(tx+Math.cos(a)*s*1.4,0.25,tz-Math.sin(a)*s*1.4); scene.add(k); }
+    disc(5.6,0x7fcf63,gx,0.09,gz); disc(4.6,0x5ec26a,gx,0.11,gz); disc(0.22,0x1d2a22,gx,0.12,gz);
+    cyl(0.05,0.05,3.2,0xf4f5f3,gx,1.6,gz,scene,8); const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.7),new THREE.MeshLambertMaterial({color:0xe5484d,side:THREE.DoubleSide})); f.position.set(gx+0.55,2.85,gz); scene.add(f); GOLF.flags.push(f);
+    const nl=label(num+'번 홀',{bg:'rgba(47,107,79,.95)',fg:'#fff'}); nl.scale.set(2.6,0.7,1); nl.position.set(tx,2.2,tz); scene.add(nl);
+    for(const [bx,bz,r,s] of bunkers) disc(r,0xe9d8a6,bx,0.12,bz,1,s); };
+  hole([178,4],[178,-29],11,1,[[171.5,-26.5,1.8,1.5],[184,-31,1.4,1.2]]);
+  hole([176,-56],[171,-81],11,2,[[179.5,-78,1.7,1.4],[164.5,-75,1.4,1.6]]);
+  // 저류지: 골프장에 내린 빗물이 모였다가, 관을 따라 강으로 나가요(최종 유출구)
   disc(7.4,0xd9cfae,151,0.08,-73,0.88,1); const pond=disc(6.6,0x4f9bb5,151,0.1,-73,0.85,1); pond.material=new THREE.MeshLambertMaterial({color:0x4f9bb5,transparent:true,opacity:.92});
   for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; cyl(0.05,0.05,1.2,0x6f8f4a,151+Math.cos(a)*5.9,0.6,-73+Math.sin(a)*6.9,scene,6); }   // 물가 갈대
-  for(const [x,z] of [[149,-70],[153,-76],[150,-77.5]]) disc(0.5,0x4f9d58,x,0.115,z);   // 연잎
-  cyl(0.18,0.24,0.5,0x8d979d,151,0.3,-73,scene,10); { const j=new THREE.Mesh(new THREE.ConeGeometry(0.22,2.4,10,1,true),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false})); j.position.set(151,1.7,-73); scene.add(j); }
-  for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.8})); scene.add(m); GOLF.drops.push(m); }
   { const p=cyl(0.45,0.45,6,0x8d979d,143.6,0.5,-70,scene,14); p.rotation.z=Math.PI/2; box(1.2,1.6,2.2,0xb9c1c6,140.9,0.8,-70);
     GOLF.spout=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.4,1.0,10,1,true),new THREE.MeshBasicMaterial({color:0xd8f2ff,transparent:true,opacity:.75,side:THREE.DoubleSide})); GOLF.spout.position.set(140.2,0.2,-70); scene.add(GOLF.spout);
     box(0.15,1.6,0.15,0x7c878d,144.6,0.8,-67.4); panel2('최종 유출구',2.4,0.7,144.6,1.8,-67.4,{bg:'#17323a',fg:'#fff'}); }
-  // 잔디에 물을 주는 스프링클러: 빙글빙글 돌며 물줄기를 뿌려요
-  for(const [x,z] of [[181.5,-14],[178.5,-67],[175.5,-22]]){ cyl(0.08,0.1,0.3,0x4a4f55,x,0.15,z,scene,8); const g=new THREE.Group(); g.position.set(x,0.3,z); scene.add(g);
-    for(const s of [0,Math.PI]){ const w=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.07,3.2),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.55,depthWrite:false})); w.position.set(Math.sin(s)*1.5,0.55,Math.cos(s)*1.5); w.rotation.y=s; w.rotation.x=-0.35; g.add(w); } GOLF.sprays.push(g); }
-  // 소나무와 둥근 나무
+  // 가장자리 소나무
   for(const [x,z] of [[187,-6],[188,-18],[187.5,-34],[188,-50],[187,-66],[188,-84],[160,-88],[150,-86],[166,-56.5],[163,-31],[144,-52],[144,-20],[145,-4],[183,-44]]){ cyl(0.22,0.3,1.6,0x7a5a3c,x,0.8,z); for(let k=0;k<3;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry(1.5-k*0.35,1.6,8),mat(0x2f6f4a)); c.position.set(x,1.9+k*0.9,z); scene.add(c); } }
-  for(const [x,z,s,c] of [[186,-24,1.2,0x4f9d58],[185.5,-43,1.4,0x5fae62],[186.5,-74,1.1,0x3f8a4f],[157.5,-24,1.3,0x5fae62],[158.5,-4,1.1,0x4f9d58],[162,-84,1.2,0x7fb857],[164.5,-13,1,0x4f9d58]]){ cyl(0.2*s,0.3*s,2.2*s,0x7a5a3c,x,1.1*s+0.5,z,scene,6); const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5*s,1),L(c)); m.position.set(x,2.9*s+0.5,z); m.castShadow=true; scene.add(m); }
-  // 골퍼: 1번 홀 티에서 스윙, 2번 홀 그린에서 퍼팅, 티 옆에서 차례를 기다리는 두 사람과 골프 가방
-  const cap=(p,c)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.4,14,8,0,Math.PI*2,0,Math.PI*0.5),mat(c)); m.position.y=1.98; p.g.add(m); };
-  for(const [x,z,ry,kind,coat] of [[176.6,5.2,Math.PI,'drive',0xffffff],[170.2,-79.2,-2.4,'putt',0xffd166]]){ const p=makePerson({coat,pants:0x2c3e63}); p.g.position.set(x,kind==='drive'?0.34:0.1,z); p.g.rotation.y=ry; cap(p,0x2f6b4f);
+  // 골퍼 두 명: 1번 홀 티에서 스윙, 2번 홀 그린에서 퍼팅
+  for(const [x,z,ry,kind,coat] of [[176.6,5.2,Math.PI,'drive',0xffffff],[170.2,-79.2,-2.4,'putt',0xffd166]]){ const p=makePerson({coat,pants:0x2c3e63}); p.g.position.set(x,0,z); p.g.rotation.y=ry;
+    const capm=new THREE.Mesh(new THREE.SphereGeometry(0.4,14,8,0,Math.PI*2,0,Math.PI*0.5),mat(0x2f6b4f)); capm.position.y=1.98; p.g.add(capm);
     const club=new THREE.Group(); club.position.set(0,1.0,0.3); p.g.add(club); box(0.05,1.3,0.05,0x9aa5aa,0,-0.6,0,club); box(0.2,0.1,0.1,0x3a3f45,0.06,-1.25,0,club);
     GOLF.golfers.push({p,club,kind,t:Math.random()*3}); }
-  for(const [x,z,coat,c] of [[182.6,6.4,0xff8fa3,0xffffff],[183.9,5.3,0x7fd3e6,0xe5484d]]){ const p=makePerson({coat,pants:0x4a4f55}); p.g.position.set(x,0,z); p.g.rotation.y=-2.2; cap(p,c);
-    const bag=cyl(0.24,0.2,1.2,0x2c3e63,x+0.9,0.62,z+0.3,scene,10); bag.rotation.z=0.18; for(const d of [-0.08,0.06,0.14]) cyl(0.02,0.02,0.5,0x9aa5aa,x+0.8+d,1.4,z+0.3+d,scene,5); }
-  GOLF.ball=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(0xffffff)); GOLF.ball.visible=false; scene.add(GOLF.ball);
-  // 잔디 관리인: 2번 홀 뒤에서 약통을 메고 잔디에 약을 뿌려요. 그래서 연구원이 흙을 검사하러 와요
-  { const p=makePerson({coat:0x3ecf8e,pants:0x4a4f55}); p.g.position.set(171,0,-87.2); cap(p,0xffc53d); box(0.5,0.7,0.3,0x3b82c4,0,1.3,-0.4,p.g); box(0.04,0.04,0.9,0x9aa5aa,0.42,0.95,0.5,p.g);
-    const sp=new THREE.Mesh(new THREE.ConeGeometry(0.45,0.9,10,1,true),new THREE.MeshBasicMaterial({color:0xe6f6ff,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})); sp.position.set(0.42,0.45,1.25); sp.rotation.x=-0.9; p.g.add(sp); GOLF.keeper={p,sp,t:0}; } }
-// 매 프레임: 깃발이 펄럭이고, 유출구와 분수에서 물이 떨어지고, 스프링클러가 돌고, 카트가 오가고, 골퍼가 공을 쳐요
+  GOLF.ball=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(0xffffff)); GOLF.ball.visible=false; scene.add(GOLF.ball); }
+// 매 프레임: 깃발이 펄럭이고, 유출구에서 물이 떨어지고, 골퍼가 공을 쳐요
 function golfTick(dt){ if(Math.hypot(player.g.position.x-165,player.g.position.z+40)>95) return;   // 멀리 있으면 쉬어요
   GOLF.flags.forEach((f,i)=>{ f.rotation.y=Math.sin(time*3+i)*0.35; }); GOLF.spout.scale.y=1+Math.sin(time*12)*0.08;
-  GOLF.sprays.forEach((g,i)=>{ g.rotation.y+=dt*(1.6+i*0.3); });
-  GOLF.drops.forEach((m,i)=>{ const k=(time*0.9+i/8)%1, a=i*2.4; m.position.set(151+Math.cos(a)*k*1.3,0.5+Math.sin(k*Math.PI)*2.3,-73+Math.sin(a)*k*1.3); });
-  { const C=GOLF.cart; if(C.wait>0) C.wait-=dt; else { const tg=C.path[C.i], dx=tg[0]-C.g.position.x, dz=tg[1]-C.g.position.z, d=Math.hypot(dx,dz), sp=4.2*dt;
-      if(d<=sp){ C.g.position.set(tg[0],0,tg[1]); if(C.i===0||C.i===C.path.length-1){ C.dir=C.i===0?1:-1; C.wait=4; } C.i+=C.dir; }
-      else { C.g.position.x+=dx/d*sp; C.g.position.z+=dz/d*sp; C.g.rotation.y=lerpAng(C.g.rotation.y,Math.atan2(dx,dz),dt*5); } } }
-  { const K=GOLF.keeper, g=K.p.g; K.t+=dt; const x=171+Math.sin(K.t*0.22)*6, dir=Math.cos(K.t*0.22)>=0?1:-1; g.position.x=x; g.rotation.y=lerpAng(g.rotation.y,dir*Math.PI/2,dt*5); animPerson(K.p,true,dt); K.p.armR.rotation.x=-0.7; K.sp.scale.setScalar(1+Math.sin(time*14)*0.08);
-    const dd=Math.hypot(player.g.position.x-x,player.g.position.z+87.2); if(!G.driving&&!G.lock&&dd<11){ GOLF.talk-=dt; if(GOLF.talk<=0){ GOLF.talk=4+Math.random()*3; let s; do{ s=GOLF_SAY[Math.floor(Math.random()*GOLF_SAY.length)]; }while(s===K.said); K.said=s; bubble(g,s); } } }
   for(const gf of GOLF.golfers){ gf.t+=dt; const T=gf.kind==='drive'?6:4, u=gf.t%T;
     if(gf.kind==='drive'){ const back=u<1.2?-u/1.2*2.2:u<1.4?-2.2+(u-1.2)/0.2*3.6:u<2.4?1.4-(u-1.4)*1.4:0; gf.club.rotation.z=back; gf.p.armL.rotation.x=gf.p.armR.rotation.x=-0.6;
-      const b=GOLF.ball; if(u>=1.4&&u<4.4){ const k=(u-1.4)/3; b.visible=true; b.position.set(178+Math.sin(k*Math.PI)*2.2,0.4+Math.sin(k*Math.PI)*14,4-33*k); } else b.visible=false; }
+      const b=GOLF.ball; if(u>=1.4&&u<4.4){ const k=(u-1.4)/3; b.visible=true; b.position.set(178,0.2+Math.sin(k*Math.PI)*14,4-33*k); } else b.visible=false; }
     else { gf.club.rotation.x=u<2?Math.sin(u*Math.PI)*0.35:0; gf.p.armL.rotation.x=gf.p.armR.rotation.x=-0.5; } } }
 
 // 안내판
@@ -681,7 +808,7 @@ function exitLab(){ if(!G.inside) return; const o=G.outPos||[P.door[0],P.door[1]
 
 /* 충돌 */
 const WALLS=[ [-8,12,-44,-34],[12,14,-45,-36],[6,22,-57,-45],[-27,-5,-58,-45],[-36,-29,-56,-49],[14,31,-45,-33],[32,41,-54,-46],[-53,-37,-60,-49.6],[FX-21.5,FX-3.5,FZ-6,FZ+6],[FX-2,FX+2,FZ-2,FZ+2],[6.4,9.6,-15.4,-14.6],
-  [52.2,54.6,-33,-25],[7,19.5,65,72.4],[-94.5,-85.5,-29,-23],[-83.7,-82.3,-28.7,-27.3],[154,166,-50,-40],[140.3,146.6,-70.6,-69.4],[145.6,156.4,-79.6,-66.4],[168.6,170.4,-39.8,-37.2], [MK.bx-5,MK.bx+5,MK.bz-4,MK.bz+4], ...MK.rows.map(d=>[MK.x-9.4,MK.x+9.4,MK.z+d-0.6,MK.z+d+0.6]), ...MK.trucks.map(([x,z])=>[x-1.1,x+1.1,z-2.9,z+2.7]), ...DSTN.filter(s=>!s.roof).map(s=>[s.x-2.4,s.x+2.4,s.z-1.5,s.z+1.5]), ...PARKED.map(([x,z])=>[x-0.9,x+0.9,z-1.9,z+1.9]) ];
+  [51.9,54.9,-33.7,-24.3],[7,19.5,65,72.4],[-94.5,-85.5,-29,-23],[-83.7,-82.3,-28.7,-27.3],[154,166,-50,-40],[140.3,146.6,-70.6,-69.4],[145.6,156.4,-79.6,-66.4],[168.6,170.4,-39.8,-37.2], [MK.bx-5,MK.bx+5,MK.bz-4,MK.bz+4], ...MK.rows.map(d=>[MK.x-9.4,MK.x+9.4,MK.z+d-0.6,MK.z+d+0.6]), ...MK.trucks.map(([x,z])=>[x-1.1,x+1.1,z-2.9,z+2.7]), ...DSTN.filter(s=>!s.roof).map(s=>[s.x-2.4,s.x+2.4,s.z-1.5,s.z+1.5]), ...PARKED.map(([x,z])=>[x-0.9,x+0.9,z-1.9,z+1.9]) ];
 function blocked(x,z,r){
   if(x<-300) return inBlocked(x,z,r);   // 건물 안
   if((x<-100+r&&!(x>-128.5+r&&z<-48-r))||x>190-r||z<-89.5+r||z>90-r) return true;
@@ -880,7 +1007,7 @@ const ITEMS_P=[ {x:PGX-14,z:PGZ+14,n:'채수병',c:0xffffff}, {x:PGX+14,z:PGZ+12
 // 미세먼지·골프장·실내공기질 임무가 같이 쓰는 준비물 3개. 임무를 받을 때 이름과 색을 그 과에 맞게 바꿔요.
 const ITEMS_X=[0,1,2].map(i=>{ const g=new THREE.Group(); g.position.y=1.3; const m=i===1?cyl(0.32,0.32,0.8,0xffffff,0,0,0,g):box(i?0.7:0.9,i?0.9:0.6,i?0.14:0.7,0xffffff,0,0,0,g); m.material=new THREE.MeshLambertMaterial({color:0xffffff}); g.visible=false; scene.add(g); return {x:0,z:0,n:'',g,m,got:false}; });
 function setXItems(M){ ITEMS_X.forEach((it,i)=>{ const [n,c]=M.items[i]; it.n=n; it.m.material.color.setHex(c); if(it.l) it.g.remove(it.l); it.l=label(n); it.l.position.y=1.2; it.g.add(it.l); }); }
-const CHIPS={ w:['🧊 아이스박스','🧴 채수병','📟 현장측정장비'], a:['⛑️ 안전모','🪢 안전대','🧰 장비가방'], p:['🧴 채수병','🧪 잔류염소측정기','📟 pH 측정기'] };
+const CHIPS={ w:['🧊 아이스박스','🧴 채수병','📟 현장측정장비'], a:['⛑️ 안전모','🦺 안전대','🧰 장비가방'], p:['🧴 채수병','🧪 잔류염소측정기','📟 pH 측정기'] };
 function drawChips(){ const n=G.step, set=(n>=2&&n<=4)?[CHIPS.w,ITEMS]:(n>=10&&n<=12)?[CHIPS.a,ITEMS_A]:(n>=18&&n<=19)?[CHIPS.p,ITEMS_P]:n===24?[XM.items.map(e=>e[2]+' '+e[0]),ITEMS_X]:null; const el=$('#chips'); el.style.display=set?'flex':'none';
   if(set) el.innerHTML=set[0].map((t,i)=>`<span class="chip${set[1][i].got?' on':''}">${t}</span>`).join(''); }
 
@@ -898,9 +1025,9 @@ const P={ npc:[-3,-8], bridge:[130,ROAD_Z], door:[19,-31], board:[8,-13], info:[
 const XMS={
   d:{name:'미세먼지분석과',job:'측정소 수리',ic:'📡',sub:'고장 난 측정소를 고치고, TMS 상황실에서 주의보를 발령해요',items:[['공구함',0xe5484d,'🧰'],['청소 솔',0x3b82c4,'🧹'],['새 필터',0xffc53d,'🧻']],at:DSTN[0].at,go:'고장 난 측정소로 출동해서 수리하세요',lo:3,
     opts:[['좋음','#3b82f6',15],['보통','#22c55e',35],['나쁨','#eab308',75],['매우 나쁨','#ef4444',130]],help:'',fact:'측정소는 도로 옆과 건물 옥상에서 하루 24시간 스스로 공기를 재서 TMS 상황실로 보내요. 평균이 75를 넘은 채로 2시간 이어지면 초미세먼지 주의보를 발령해요.'},
-  i:{name:'산업폐수과',job:'골프장 농약 검사',ic:'⛳',sub:'골프장 티, 페어웨이, 그린에서 흙을 채취해 시험실에서 농약을 분석해요',items:[['토양 채취기',0x8a5a2b,'🪏'],['시료 봉투',0xffffff,'🛍️'],['아이스박스',0x3b82c4,'🧊']],at:XAT.i,go:'다리를 건너 강 건너 푸른들 골프장으로 가서 흙을 채취하세요',next:29,nextMsg:'채취 끝! 흙 시료를 차에 싣고 환경동 시험실로 가서 농약을 분석하세요.',lo:3,
+  i:{name:'산업폐수과',job:'골프장 농약 검사',ic:'⛳',sub:'골프장 티, 페어웨이, 그린에서 흙을 채취해 시험실에서 농약을 분석해요',items:[['토양 채취기',0x8a5a2b,'⛏️'],['시료 봉투',0xffffff,'🛍️'],['아이스박스',0x3b82c4,'🧊']],at:XAT.i,go:'다리를 건너 강 건너 푸른들 골프장으로 가서 흙을 채취하세요',next:29,nextMsg:'채취 끝! 흙 시료를 차에 싣고 환경동 시험실로 가서 농약을 분석하세요.',lo:3,
     opts:[],help:'',fact:'골프장은 잔디를 가꾸려고 농약을 써요. 연구원은 골프장 곳곳의 흙을 채취해 농약이 얼마나 남아 있는지, 쓰면 안 되는 농약이 나오지 않는지 검사해요.'},
-  l:{name:'생활환경과',job:'실내공기질 검사',ic:'🦠',sub:'어린이집 교실에서 공기를 모으고, 시험실에서 배양해 세균을 세어요',items:[['부유세균 포집기',0x9aa5aa,'🌀'],['한천배지',0xf1e3a6,'🧫'],['아이스박스',0x3b82c4,'🧊']],at:XAT.l,go:'서쪽 끝 큰 벚꽃나무 옆 정원어린이집으로 가서 실내 공기를 채취하세요',next:28,nextMsg:'채취 끝! 아이스박스를 차에 싣고 환경동 시험실로 가서 배양하세요.',lo:3,
+  l:{name:'생활환경과',job:'실내공기질 검사',ic:'🦠',sub:'어린이집 교실에서 공기를 모으고, 시험실에서 배양해 세균을 세어요',items:[['부유세균 포집기',0x9aa5aa,'🌀'],['한천배지',0xf0a830,'🧫'],['아이스박스',0x3b82c4,'🧊']],at:XAT.l,go:'서쪽 끝 큰 벚꽃나무 옆 정원어린이집으로 가서 실내 공기를 채취하세요',next:28,nextMsg:'채취 끝! 아이스박스를 차에 싣고 환경동 시험실로 가서 배양하세요.',lo:3,
     opts:[],help:'',fact:'어린이집 같은 다중이용시설은 미세먼지, 초미세먼지, 이산화탄소, 폼알데하이드, 총부유세균, 일산화탄소 여섯 가지 기준을 지켜야 해요. 어린이집의 총부유세균 기준은 800 CFU/㎥ 이하예요.'},
   g:{name:'농산물검사소',job:'농약 검사',act:'농산물 수거',ic:'🥕',sub:'유통센터에서 농산물을 수거해 분석기로 농약을 검사해요',items:[['시료 봉투',0xffffff,'🛍️'],['아이스박스',0x3b82c4,'🧊'],['장갑',0xff8fa3,'🧤']],at:[MK.x-2,MK.z-9.6],go:'서쪽 산 앞 농산물 유통센터로 가서 검사할 농산물을 수거하세요',next:27,nextMsg:'수거 끝! 바로 옆 농산물검사소 검사실로 가세요.',lo:3,
     opts:[],help:'',fact:'농산물검사소는 유통센터에 들어온 채소와 과일을 갈아서 농약 성분을 뽑아내고, 분석 장비로 검사해요. 기준을 넘으면 시장에 나가지 못하게 막아요.'} };
@@ -1080,7 +1207,7 @@ function resultGame(done){
 /* ───────── 보고 ───────── */
 function reportGame(grade){
   const s=G.score, total=s.equip+s.depth+s.bottle+s.order+s.grade, stars=total>=85?3:total>=60?2:1;
-  openMini(`<div class="card"><h3>보고 완료!</h3><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
+  openMini(`<div class="card rep"><h3>보고 완료!</h3><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
     <div class="rows"><div><span>장비 챙기기</span><b>${s.equip} / 30</b></div><div><span>다리 위 채수</span><b>${s.depth} / 20</b></div><div><span>병에 나눠 담기</span><b>${s.bottle} / 20</b></div>
     <div><span>실험 순서</span><b>${s.order} / 15</b></div><div><span>등급 판정</span><b>${s.grade} / 15</b></div><div><span>합계</span><b>${total}점</b></div></div>
     ${(G.done.w=true,stampsHtml('w'))}<p style="font-weight:800;color:#c8102e">도장 쾅! 물환경조사과 · 하천 수질 검사 완료<br><small style="color:#3c5960">하천수 BOD ${G.bod.toFixed(1)} mg/L · ${grade}</small></p>
@@ -1091,7 +1218,7 @@ function reportGame(grade){
 /* ───────── 대기 임무: 굴뚝 측정 ───────── */
 function airField(done){ gearGame(()=>focusClimb(()=>focusHaul(()=>focusGauge(()=>filterGame(done))))); }
 function gearGame(next){
-  const items=shuffle([['⛑️','안전모',1],['🪢','안전대',1],['🩴','슬리퍼',0],['🕶️','선글라스',0]]); let need=2;
+  const items=shuffle([['⛑️','안전모',1],['🦺','안전대',1],['👡','슬리퍼',0],['🕶️','선글라스',0]]); let need=2;
   openMini(`<div class="card"><h3>안전장비 착용</h3><p>굴뚝은 아주 높아요. 올라가기 전에 꼭 필요한 장비 2개를 고르세요.</p><div class="opts">${items.map(t=>`<button class="opt" data-ok="${t[2]}">${t[0]} ${t[1]}</button>`).join('')}</div></div>`);
   document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('bad')||b.classList.contains('sel')) return;
     if(b.dataset.ok==='1'){ b.classList.add('sel'); if(--need===0) setTimeout(next,500); } else { b.classList.add('bad'); toast('그건 안전장비가 아니에요'); } }));
@@ -1100,7 +1227,7 @@ function climbGame(next){
   let pos=0,hooked=true,shown=0,t=0,alive=true,last=performance.now(); const TOP=12;
   openMini(`<div class="full"><div class="ttl">굴뚝 오르기</div><canvas id="cc"></canvas>
     <div class="msg" id="cmsg">사다리를 올라가세요. 쉬는 곳마다 안전고리를 걸어야 해요.</div>
-    <div class="btns" style="grid-template-columns:1fr 1.3fr"><button class="hold" id="chook">🪝 안전고리 걸기</button><button class="go" id="cup">⬆ 오르기</button></div></div>`);
+    <div class="btns" style="grid-template-columns:1fr 1.3fr"><button class="hold" id="chook">🔗 안전고리 걸기</button><button class="go" id="cup">⬆ 오르기</button></div></div>`);
   const cv=$('#cc'), g=cv.getContext('2d'), dpr=Math.min(devicePixelRatio,2), W=cv.clientWidth, H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr;
   $('#cup').addEventListener('click',()=>{ if(pos>=TOP) return; if(!hooked){ $('#cmsg').textContent='잠깐! 안전고리를 먼저 걸어요.'; return; }
     pos++; if(pos===4||pos===8){ hooked=false; $('#cmsg').textContent='쉬는 곳이에요. 안전고리를 걸어요.'; }
@@ -1240,9 +1367,10 @@ function airLab(done){
       else { tries++; b.classList.add('bad'); toast('채취 후 무게에서 채취 전 무게를 빼요'); } })); });
 }
 const AIR_LIMIT=30;   // 게임용 예시 기준값. 실제 기준은 시설 종류에 따라 달라요.
+const AIR_VOL=0.300;  // 굴뚝에서 필터로 빨아들인 배출가스 양(표준상태, Sm³). 먼지 무게 ÷ 이 양 = 먼지 농도
 function airResult(done){
-  G.dust=[12,24,41,55][Math.floor(Math.random()*4)]; const over=G.dust>AIR_LIMIT; let tries=0;
-  openMini(`<div class="card"><h3>분석 결과지</h3><div class="paper"><div>접수번호 ${G.receipt} · 굴뚝 배출가스</div><div class="big">먼지 ${G.dust} mg/Sm³</div>
+  const mg=G.dustMg||[6.2,8.5,11.3][Math.floor(Math.random()*3)]; G.dust=+(mg/AIR_VOL).toFixed(1); const over=G.dust>AIR_LIMIT; let tries=0;   // 저울에서 잰 먼지 무게로 농도를 계산해요
+  openMini(`<div class="card"><h3>분석 결과지</h3><div class="paper"><div>접수번호 ${G.receipt} · 굴뚝 배출가스</div><table><tr><td>저울에서 잰 먼지 무게</td><td>${mg.toFixed(1)} mg</td></tr><tr><td>필터로 빨아들인 배출가스</td><td>${AIR_VOL.toFixed(3)} Sm³</td></tr></table><div style="margin:8px 0 2px;color:#3c5960;font-size:14px">${mg.toFixed(1)} mg ÷ ${AIR_VOL.toFixed(3)} Sm³ =</div><div class="big">먼지 ${G.dust} mg/Sm³</div>
     <table><tr><td>이 공장의 배출허용기준</td><td>${AIR_LIMIT} mg/Sm³ 이하</td></tr></table></div><p>기준과 비교해 판정하세요.</p>
     <div class="opts"><button class="opt" data-o="0">✅ 기준 이내</button><button class="opt" data-o="1">⚠️ 기준 초과</button></div></div>`);
   document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('bad')) return;
@@ -1253,7 +1381,7 @@ function airResult(done){
 }
 function airReport(){
   const s=G.air, total=s.equip+s.haul+s.gauge+s.filter+s.weigh+s.judge, stars=total>=85?3:total>=60?2:1, over=G.dust>AIR_LIMIT;
-  openMini(`<div class="card"><h3>보고 완료!</h3><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
+  openMini(`<div class="card rep"><h3>보고 완료!</h3><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
     <div class="rows"><div><span>안전장비 챙기기</span><b>${s.equip} / 15</b></div><div><span>장비 끌어올리기</span><b>${s.haul} / 25</b></div><div><span>굴뚝 시료 채취</span><b>${s.gauge} / 25</b></div>
     <div><span>필터 회수</span><b>${s.filter} / 10</b></div><div><span>무게 재기</span><b>${s.weigh} / 10</b></div><div><span>기준 판정</span><b>${s.judge} / 15</b></div><div><span>합계</span><b>${total}점</b></div></div>
     ${(G.done.a=true,stampsHtml('a'))}<p style="font-weight:800;color:#c8102e">도장 쾅! 대기환경과 · 굴뚝 대기 검사 완료<br><small style="color:#3c5960">굴뚝 먼지 ${G.dust} mg/Sm³ (${over?'기준 초과':'기준 이내'})</small></p>
@@ -1374,7 +1502,7 @@ function remeasure(done){ const C=G.playCase; C.re++; C.cl=C.next; C.coli=C.coli
     document.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{ if(o.classList.contains('bad')) return;
       if((o.dataset.o==='1')===C.ok){ closeMini(); done(C.ok); } else { o.classList.add('bad'); toast(val>4?'염소가 너무 많아도 부적합이에요':'측정값을 기준과 다시 비교해 보세요'); } })); })); }
 function playReport(){ const s=G.pl, C=G.playCase, total=s.equip+s.sample+s.cl+s.ph+s.judge, stars=total>=85?3:total>=60?2:1;
-  openMini(`<div class="card"><h3>보고 완료!</h3><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
+  openMini(`<div class="card rep"><h3>보고 완료!</h3><div class="stars">${'★'.repeat(stars)}<span style="opacity:.2">${'★'.repeat(3-stars)}</span></div>
     <div class="rows"><div><span>검사 장비 챙기기</span><b>${s.equip} / 15</b></div><div><span>물 뜨기</span><b>${s.sample} / 15</b></div><div><span>잔류염소 측정</span><b>${s.cl} / 20</b></div>
     <div><span>pH 측정</span><b>${s.ph} / 20</b></div><div><span>수질 판정</span><b>${s.judge} / 30</b></div><div><span>합계</span><b>${total}점</b></div></div>
     ${(G.done.p=true,stampsHtml('p'))}<p style="font-weight:800;color:#c8102e">도장 쾅! 물환경조사과 · 물놀이터 수질 검사 완료<br><small style="color:#3c5960">결과: ${C.first?'적합 · 아이들이 신나게 놀고 있어요':`처음엔 부적합 → 염소 투입량을 늘리고 ${C.re}번 재측정해서 적합`}</small></p>
@@ -1384,13 +1512,13 @@ function playReport(){ const s=G.pl, C=G.playCase, total=s.equip+s.sample+s.cl+s
 /* ───────── 도장과 임명장 ───────── */
 function stampsHtml(nw){ return `<div class="stamps">${[['w','<small>물환경조사과</small><br>하천 수질'],['p','<small>물환경조사과</small><br>물놀이터'],['a','<small>대기환경과</small><br>굴뚝 대기'],['d','<small>미세먼지분석과</small><br>미세먼지'],['i','<small>산업폐수과</small><br>골프장 농약'],['l','<small>생활환경과</small><br>실내공기질'],['g','<small>농산물검사소</small><br>농약 검사']].map(([k,t])=>`<div class="stamp ${G.done[k]?'on':''} ${k===nw?'new':''}"><span>${t}${G.done[k]?'<br>완료':''}</span></div>`).join('')}</div>`; }
 function stampBook(){ if(G.lock) return; const n=doneCount();
-  openMini(`<div class="card"><h3>연구 도장판</h3><p>임무를 끝낼 때마다 도장을 받아요.<br>3개를 모으면 원장님이 임명장을 주세요. 7개 모두에 도전해 보세요! (${n}/7)</p>${stampsHtml()}<p style="font-weight:700">🪧 마을에서 읽은 팻말 ${SIGNS.filter(x=>x.read).length} / ${SIGNS.length}<br>🐾 인사한 동물 친구 ${ANIMALS.filter(x=>x.met).length} / ${ANIMALS.length}</p><button class="go" id="ok">닫기</button></div>`); $('#ok').addEventListener('click',closeMini); }
+  openMini(`<div class="card"><h3>연구 도장판</h3><p>임무를 끝낼 때마다 도장을 받아요.<br>3개를 모으면 원장님이 임명장을 주세요. 7개 모두에 도전해 보세요! (${n}/7)</p>${stampsHtml()}<p style="font-weight:700">📜 마을에서 읽은 팻말 ${SIGNS.filter(x=>x.read).length} / ${SIGNS.length}<br>🐾 인사한 동물 친구 ${ANIMALS.filter(x=>x.met).length} / ${ANIMALS.length}</p><button class="go" id="ok">닫기</button><button class="opt" id="offwork" style="width:100%;margin-top:10px">🌙 오늘은 여기까지, 퇴근하기</button></div>`); $('#ok').addEventListener('click',closeMini); $('#offwork').addEventListener('click',()=>{ closeMini(); goodbye(); }); }
 $('#stampBtn').addEventListener('click',stampBook);
 function bossTalk(){ const n=doneCount();
   if(n<CERT_NEED){ say([['원장님',`반가워요, {n} 연구원! 임무 도장 3개를 모아 오면 임명장을 줄게요. 지금은 ${n}/3개예요.`]]); return; }
   if(G.cert){ certCard(); return; }
   say([['원장님',n>=7?'{n} 연구원, 일곱 가지 임무를 모두 해냈군요. 정말 수고했어요!':`{n} 연구원, 임무를 ${NUMW[n]} 가지나 해냈군요. 정말 수고했어요!`],['원장님','시민의 건강과 깨끗한 환경을 지키는 일에 함께해 줘서 고마워요. 명예 연구원으로 임명합니다.']],certCard); }
-function certCard(){ G.cert=true; setStep(G.step); const cv=document.createElement('canvas'); cv.width=900; cv.height=1200; const g=cv.getContext('2d');
+function certURL(){ const cv=document.createElement('canvas'); cv.width=900; cv.height=1200; const g=cv.getContext('2d');
   g.fillStyle='#fffaf0'; g.fillRect(0,0,900,1200); g.strokeStyle='#b8943f'; g.lineWidth=10; g.strokeRect(30,30,840,1140); g.strokeStyle='#12a594'; g.lineWidth=3; g.strokeRect(52,52,796,1096);
   g.textAlign='center'; g.fillStyle='#17323a'; g.font=`bold 96px ${FONT}`; g.fillText('임 명 장',450,230);
   g.font=`bold 40px ${FONT}`; g.fillStyle='#0b7d70'; g.fillText('명예 연구원',450,315);
@@ -1403,11 +1531,41 @@ function certCard(){ G.cert=true; setStep(G.step); const cv=document.createEleme
 
   const d=new Date(); g.fillStyle='#17323a'; g.font=`30px ${FONT}`; g.fillText(`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`,450,1005);
   g.font=`bold 46px ${FONT}`; g.fillText(CONFIG.ORG+'장',450,1080);
-  g.font=`20px ${FONT}`; g.fillStyle='#8a8f94'; g.fillText('홍보 게임 「나는야 보건환경연구원」 기념 임명장',450,1128);
-  const url=cv.toDataURL('image/png');
+  g.font=`20px ${FONT}`; g.fillStyle='#8a8f94'; g.fillText('홍보 게임 「나는야 우리동네 새내기 연구원」 기념 임명장',450,1128);
+  return cv.toDataURL('image/png'); }
+function certCard(){ G.cert=true; setStep(G.step); const url=certURL();
   openMini(`<div class="card"><h3>명예 연구원 임명</h3><img src="${url}" alt="임명장" style="width:100%;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.2)">
     <div class="opts" style="margin-top:12px"><a class="opt" download="명예연구원_임명장.png" href="${url}" style="text-decoration:none;display:block;color:inherit">이미지 저장</a><button class="opt sel" id="ok">닫기</button></div></div>`);
   $('#ok').addEventListener('click',closeMini); }
+// 마을 지도: 하늘에서 내려다본 모습을 그때그때 찍어서 보여 주고, 내 위치(파란 점)와 지금 임무 장소(노란 고리)를 표시해요
+const MAP_PLACES=()=>[['🏛️ 본관',P.hq[0]-6,P.hq[1]-6],['🧪 환경동',P.door[0]+6,P.door[1]-9],['🚗 주차장',47,-19],['⛲ 물놀이터',PGX,PGZ],['🌳 숲속 놀이터',FP.x,FP.z],['🏫 어린이집',XAT.l[0],XAT.l[1]-7],
+  ['🏭 굴뚝 공장',FX,FZ],['📡 옥상 측정소',14.4,68],['🥬 농산물검사소',MK.bx,MK.bz],['⛳ 골프장',168,-58],['🏕️ 캠핑장',CAMP.x,CAMP.z],['🌸 광주천 벚꽃길',-40,-100],['🌸 벚꽃길',-40,100]];
+// 남쪽 하늘에서 비스듬히 내려다본 입체 지도를 찍어요. 장소 이름과 내 위치는 같은 카메라로 화면 위치를 계산해서 얹어요
+const MAPCAM=(()=>{ const c=new THREE.PerspectiveCamera(36,1400/1000,10,1400); c.position.set(4,335,222); c.lookAt(4,0,-6); c.updateMatrixWorld(); return c; })();
+function mapPos(x,z,y=0){ const v=new THREE.Vector3(x,y,z).project(MAPCAM); return `left:${((v.x+1)/2*100).toFixed(2)}%;top:${((1-v.y)/2*100).toFixed(2)}%`; }
+function mapShot(){ const W=1400, H=1000, sz=new THREE.Vector2(); renderer.getSize(sz); const pr=renderer.getPixelRatio(), fog=scene.fog; scene.fog=null; renderer.setPixelRatio(1); renderer.setSize(W,H,false);
+  renderer.render(scene,MAPCAM); const url=renderer.domElement.toDataURL('image/jpeg',0.86); scene.fog=fog; renderer.setPixelRatio(pr); renderer.setSize(sz.x,sz.y,false); renderer.render(scene,camera); return url; }
+function openMap(){ if(G.inside){ toast('지도는 건물 밖에서 볼 수 있어요'); return; } if(document.querySelector('#mapScr')) return;
+  const was=G.lock; G.lock=true; const pos=(x,z)=>mapPos(x,z,0);
+  const e=G.driving&&drv?drv.position:player.g.position, tgt=STEPS[G.step]&&STEPS[G.step].at&&STEPS[G.step].at(), el=document.createElement('div'); el.id='mapScr';
+  el.innerHTML=`<div class="mcard" role="dialog" aria-label="우리동네 지도"><div class="mhead"><b>우리동네 둘러보기</b><button id="mapX" aria-label="닫기">×</button></div>
+    <div class="mwrap"><img src="${mapShot()}" alt="하늘에서 내려다본 우리동네">${MAP_PLACES().map(([n,x,z])=>`<span class="pl" style="${pos(x,z)}">${n}</span>`).join('')}
+    ${tgt?`<span class="goal" style="${pos(tgt[0],tgt[1])}"></span>`:''}<span class="me" style="${pos(e.x,e.z)}"></span></div>
+    <div class="mfoot"><span><i style="background:#3b9eff"></i>지금 내 위치</span>${tgt?'<span><i style="background:#ffd166"></i>지금 임무 장소</span>':''}</div></div>`;
+  document.body.appendChild(el); const close=()=>{ el.remove(); G.lock=was; }; $('#mapX').addEventListener('click',close); el.addEventListener('click',ev=>{ if(ev.target===el) close(); }); }
+$('#pMap').addEventListener('click',openMap);
+$('#pExit').addEventListener('click',()=>{ if(G.lock||document.querySelector('#endScr')) return; goodbye(); });
+// 퇴근(마무리) 화면: 첫 화면과 같은 물빛 바탕에 오늘 받은 임명장(또는 도장)을 보여 주고, 다시 들어갈 수 있어요
+function goodbye(){ G.lock=true; const n=doneCount(), el=document.createElement('div'); el.id='endScr';
+  const st=$('#start'), sc=st.querySelector('.scene'), pt=st.querySelector('.petals'); if(sc) el.appendChild(sc.cloneNode(true)); if(pt) el.appendChild(pt.cloneNode(true));
+  const box=document.createElement('div'); box.className='box'; const nm=String(G.name).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  box.innerHTML=`<div class="tile">${st.querySelector('.ic').outerHTML}</div><div class="org">${CONFIG.ORG}</div><h2>${nm} 연구원,<br>오늘도 수고했어요</h2>
+    <div class="sub">우리 동네를 꼼꼼히 살펴 줘서 고마워요.<br>도장 ${n}개 · 팻말 ${SIGNS.filter(x=>x.read).length}개 · 동물 친구 ${ANIMALS.filter(x=>x.met).length}마리</div>
+    ${allDone()?`<img class="cert" src="${certURL()}" alt="${nm} 연구원의 명예 연구원 임명장"><div class="cap">명예 연구원 임명장</div>`:`<div class="nocert">${stampsHtml()}<p>도장 ${CERT_NEED}개를 모으면 원장님이 임명장을 주세요. 지금은 ${n}개예요.</p></div>`}
+    <button class="go" id="endBack">다시 들어가기</button><button class="again" id="endNew">처음부터 다시 하기</button>`;
+  const wrap=document.createElement('div'); wrap.className='wrap'; wrap.appendChild(box); el.appendChild(wrap); document.body.appendChild(el);   // 글은 wrap 안에서만 스크롤, 마을 그림은 바닥에 고정 if(allDone()){ G.cert=true; setStep(G.step); }
+  $('#endBack').addEventListener('click',()=>{ el.remove(); G.lock=false; toast('다시 출근했어요! 남은 임무에도 도전해 보세요.'); });
+  $('#endNew').addEventListener('click',()=>location.reload()); }
 function missionSelect(){ const d=G.done, tag=x=>x?'<span class="dn">완료 ✓</span>':'';
   const dept=t=>`<div style="text-align:left;font-weight:800;font-size:16px;color:var(--teal-d);margin:8px 2px 0">${t}</div>`;
   openMini(`<div class="card"><h3>어느 과의 임무를 맡을까요?</h3><p>${G.name} 연구원, 오늘 할 임무를 골라요.</p><div class="steps">
@@ -1474,7 +1632,7 @@ function getAction(){
   if((G.step===10||G.step===11)&&dist(p,P.stack)<6) return {label:'굴뚝 측정 시작',fn:()=>{ if(needItems(ITEMS_A)) return; if(dist(car2.position,P.stack)>30){ toast('측정 장비가 차에 있어요. 측정차량을 공장 앞까지 몰고 오세요.'); return; }
     airField(()=>{ ITEMS_A.forEach(i=>i.g.visible=false); setStep(12); say([[SENIOR,'고생했어요! 굴뚝 측정은 체력이 반이에요.'],[SENIOR,'먼지가 묻은 필터를 들고 환경동으로 돌아와 접수하세요.']]); }); }};
   if(G.step===12&&dist(p,P.door)<5) return {label:'실험실 들어가기',fn:()=>{ if(dist(car2.position,P.door)>DOOR_LIMIT){ toast('필터가 차에 있어요. 측정차량을 환경동 앞 도로에 세워 주세요.'); return; }
-    enterLab('a',()=>{ G.waitLeft=CONFIG.WAIT_SEC; setStep(13); say([[SENIOR,'분석 장비가 돌아가고 있어요. 결과가 나올 때까지 잠깐 쉬어요.']]); }); }};
+    enterLab('a',()=>{ setStep(14); airResult(()=>{ setStep(15); toast('결과지를 들고 본관 게시판으로!'); }); }); }};   // 먼지 무게만 재면 되니 분석을 기다리지 않고 바로 결과지가 나와요
   if(G.step===14&&dist(p,P.door)<5) return {label:'결과 확인하기',fn:()=>airResult(()=>{ setStep(15); toast('결과지를 들고 본관 게시판으로!'); })};
   if(G.step===15&&dist(p,P.board)<4.5) return {label:'보고하기',fn:airReport};
   { let best=null, bd=4.6; for(const e of CARS){ const d=dist(p,[e[0].position.x,e[0].position.z]); if(d<bd){ bd=d; best=e; } }   // 차들이 나란히 서 있으니 가장 가까운 차를 골라요
@@ -1656,7 +1814,7 @@ function frame(now){
     // 시선 따라가기: 앞쪽(대각선 앞 포함)으로 갈 때는 카메라가 천천히 가는 방향을 바라봐요.
     // 옆걸음이나 뒷걸음, 화면을 직접 밀어 둘러보는 중(그리고 그 뒤 1.2초)에는 따라가지 않아요.
     if(f>0.2&&Math.abs(Math.atan2(r,f))<1.15&&camId===null&&now-(G.camT||0)>1200) G.yaw=lerpAng(G.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*(G.driving?2.2:1.6)*mag)); }
-  animPerson(player,moving&&!G.driving,dt); strollers(dt); golfTick(dt);
+  animPerson(player,moving&&!G.driving,dt); strollers(dt); golfTick(dt); busTick(dt);
   // 장비 줍기
   const its=(G.step===2||G.step===3)?ITEMS:(G.step===10||G.step===11)?ITEMS_A:(G.step===18||G.step===19)?ITEMS_P:G.step===24?ITEMS_X:null;
   const carFirst=G.step===24&&!G.driving&&dist(xCar().position,xAt())>XCAR_NEAR;   // 차를 아직 안 몰고 왔으면 준비물보다 차 안내가 먼저예요
@@ -1721,8 +1879,21 @@ function frame(now){
       else { animPerson(p,false,dt); p.g.position.y=p.sitY; p.legL.rotation.x=p.legR.rotation.x=-1.45; p.armL.rotation.x=-0.5; if(!(p.wave>0)) p.armR.rotation.x=-0.5; } }
     if(!G.driving&&!G.lock&&Math.hypot(player.g.position.x-CAMP.x,player.g.position.z-CAMP.z)<13){ CAMP.talk-=dt; if(CAMP.talk<=0){ CAMP.talk=3.5+Math.random()*4; const q=CAMP.people[[0,1,2,2,3,3][Math.floor(Math.random()*6)]], L=CAMP_SAY[q.name]||CAMP_TALK; let s; do{ s=L[Math.floor(Math.random()*L.length)]; }while(s===q.said); q.said=s; bubble(q.g,s); } } }
   forestTick(dt,time);
-  for(const m of PETALS_R){ m.position.y-=dt*0.7; m.position.x+=Math.sin(time*1.5+m.userData.ph)*dt*0.5; m.rotation.x+=dt*2; m.rotation.z+=dt*1.4;
-    if(m.position.y<0.1||Math.abs(m.position.x-ent.position.x)>24){ m.position.y=m.position.y<0.1?6+Math.random()*2.5:m.position.y; m.position.x=Math.max(-98,Math.min(118,ent.position.x+(Math.random()-0.5)*40)); m.position.z=ent.position.z>0?83+Math.random()*7.5:-90.5+Math.random()*7.5; } }
+  { const R=PETALS_R, near=Math.abs(ent.position.z)>58; R.m.visible=near;   // 강가(벚꽃길 근처)에 있을 때만 날려요
+    if(near){ const zs=ent.position.z>0?1:-1, wind=0.45+Math.sin(time*0.23)*0.3+Math.max(0,Math.sin(time*0.71))*0.45;   // 바람: 잔잔하다가 가끔 한 번씩 세게 불어요
+      const spawn=q=>{ q.st='fall'; q.x=Math.max(-100,Math.min(185,ent.position.x-8+(Math.random()-0.5)*52)); q.y=3+Math.random()*4.5; q.z=zs*(83+Math.random()*13);
+        q.ph=Math.random()*6.28; q.w=1.3+Math.random()*1.1; q.A=0.35+Math.random()*0.5; q.vy=0.22+Math.random()*0.2; q.sp=(Math.random()-0.5)*2.4; q.ry=Math.random()*6.28; q.tilt=(Math.random()-0.5)*0.8; q.s=0.8+Math.random()*0.5; };
+      R.st.forEach((q,i)=>{
+        if(q.st==='off'){ if(Math.random()<0.04) spawn(q); else { R.d.position.set(0,-50,0); R.d.updateMatrix(); R.m.setMatrixAt(i,R.d.matrix); return; } }
+        if(q.st==='fall'){ q.ph+=dt*q.w; const sw=Math.cos(q.ph);
+          q.x+=(wind+sw*q.A*0.9)*dt; q.z+=Math.sin(q.ph*0.6)*0.22*dt; q.y-=q.vy*(0.55+0.45*Math.abs(Math.sin(q.ph)))*dt;   // 좌우로 그네 타듯 흔들리고, 끝에서 잠깐 멈칫해요
+          q.ry+=q.sp*dt; R.d.rotation.set(-0.9+Math.sin(q.ph)*0.75,q.ry,sw*0.7+q.tilt);
+          if(q.y<0.12){ const az=Math.abs(q.z); q.st=az>92.5&&az<115.5?'float':'rest'; q.life=q.st==='float'?7+Math.random()*6:3+Math.random()*4; q.y=q.st==='float'?0.13:0.08; } }
+        else { q.life-=dt; if(q.st==='float'){ q.x+=(0.35+wind*0.3)*dt; q.z+=Math.sin(time*0.8+q.ph)*0.05*dt; q.ry+=0.15*dt; }   // 강물에 앉으면 물결 따라 천천히 흘러가요
+          R.d.rotation.set(-Math.PI/2,0,q.ry); if(q.life<=0) q.st='off'; }
+        if(Math.abs(q.x-ent.position.x)>34) q.st='off';
+        R.d.position.set(q.x,q.y,q.z); R.d.scale.setScalar(q.s); R.d.updateMatrix(); R.m.setMatrixAt(i,R.d.matrix); });
+      R.m.instanceMatrix.needsUpdate=true; } }
   // 말풍선
   for(let i=BUBS.length-1;i>=0;i--){ const o=BUBS[i]; o.userData.bt-=dt; if(o.userData.bt<=0){ o.remove(o.userData.bub); o.userData.bub=null; BUBS.splice(i,1); } }
   // 물놀이터: 적합이면 분수가 나오고 아이들이 뛰어놀고, 부적합이면 앉아서 한숨을 쉬어요
@@ -1793,10 +1964,17 @@ window.__G=G; window.__dbg={player,car,car2,carD,carI,carL,carG,P,marker}; windo
 const DOOR_LIMIT=52;   // 차를 실험동 입구에서 이 거리 안에 세워야 시료를 접수할 수 있어요
 flag.position.set(24,0,-25);
 // 차량 3D 모형. 못 불러오면 상자로 만든 차량을 그대로 써요. rotY로 앞머리 방향을 맞춰요.
-function loadCar(file,grp,len,rotY,tint){ new GLTFLoader().load(file,gltf=>{ const m=gltf.scene; m.rotation.y=rotY; let b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3());
+// 3D 모형 불러오기: 같은 폴더의 .glb를 먼저 읽고, 안 되면 .glb.txt(base64 글자), 그것도 안 되면(파일을 더블클릭해 열었을 때) .glb.js 스크립트로 읽어요
+const GLB_TXT={};
+const b64buf=t=>{ const s=atob(t.trim()), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; };
+const glbScript=file=>new Promise((ok,no)=>{ const g=window.__GLB||{}; if(g[file]) return ok(g[file]); const el=document.createElement('script'); el.src=file+'.js'; el.onload=()=>{ const t=(window.__GLB||{})[file]; t?ok(t):no('빈 파일'); }; el.onerror=()=>no('없음'); document.head.appendChild(el); });
+function loadGLB(file,onLoad){ const L=new GLTFLoader(); L.load(file,onLoad,undefined,()=>{
+  GLB_TXT[file]=GLB_TXT[file]||fetch(file.replace(/\.glb$/,'.glb.txt')).then(r=>r.ok?r.text():Promise.reject(r.status)).catch(()=>glbScript(file)).then(b64buf);
+  GLB_TXT[file].then(buf=>L.parse(buf.slice(0),'',onLoad,e=>console.warn('모형을 읽지 못했어요',file,e))).catch(e=>console.warn('모형 파일이 없어요',file,e)); }); }
+function loadCar(file,grp,len,rotY,tint){ loadGLB(file,gltf=>{ const m=gltf.scene; m.rotation.y=rotY; let b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3());
   m.scale.setScalar(len/Math.max(sz.x,sz.z)); b=new THREE.Box3().setFromObject(m); const c=b.getCenter(new THREE.Vector3()); m.position.set(-c.x,-b.min.y,-c.z);
   m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; if(o.material){ o.material.metalness=0; o.material.roughness=0.9; if(tint) o.material.color.multiply(new THREE.Color(tint)); } } });
-  for(const o of [...grp.children]) if(!o.userData.keep) o.visible=false; if(grp===car) car.remove(iceBox); grp.add(m); grp.userData.model=m; },undefined,()=>{}); }
+  for(const o of [...grp.children]) if(!o.userData.keep) o.visible=false; if(grp===car) car.remove(iceBox); grp.add(m); grp.userData.model=m; }); }
 loadCar('car_water.glb',car,4.7,Math.PI/2); loadCar('car_air.glb',car2,5.4,Math.PI/2);
 loadCar('car_air.glb',carD,5.4,Math.PI/2); loadCar('car_water.glb',carI,4.7,Math.PI/2); loadCar('car_air.glb',carL,5.4,Math.PI/2); loadCar('car_water.glb',carG,4.7,Math.PI/2);   // 모형은 같고, 차 위의 과 이름표로 구분해요
 /* ───────── 초점 모드 (산사 방식): 걷던 마을이 흐려지고, 그 앞에 실물 같은 장비 하나만 떠요 ───────── */
@@ -1812,8 +1990,8 @@ const FOC={};
   const fb=new THREE.Group(), steel=new THREE.MeshStandardMaterial({color:0xcfd6da,metalness:.9,roughness:.28});
   fb.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.8,24),steel)); { const b=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.16,24),steel); b.position.y=-0.46; fb.add(b); const h=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.03,8,24,Math.PI),steel); h.position.y=0.4; fb.add(h); }
   FOC.sampler=fb;
-  new GLTFLoader().load('sampler.glb',gltf=>{ const m=gltf.scene, w=new THREE.Group(); let b=new THREE.Box3().setFromObject(m); const sz=b.getSize(new THREE.Vector3()); m.scale.setScalar(1.15/sz.y); b=new THREE.Box3().setFromObject(m); const ct=b.getCenter(new THREE.Vector3()); m.position.sub(ct);
-    m.traverse(o=>{ if(o.isMesh&&o.material){ o.material.metalness=0.45; o.material.roughness=0.34; o.material.envMapIntensity=2.2; } }); w.add(m); FOC.sampler=w; },undefined,()=>{}); }
+  loadGLB('sampler.glb',gltf=>{ const m=gltf.scene, w=new THREE.Group(); let b=new THREE.Box3().setFromObject(m); const sz=b.getSize(new THREE.Vector3()); m.scale.setScalar(1.15/sz.y); b=new THREE.Box3().setFromObject(m); const ct=b.getCenter(new THREE.Vector3()); m.position.sub(ct);
+    m.traverse(o=>{ if(o.isMesh&&o.material){ o.material.metalness=0.45; o.material.roughness=0.34; o.material.envMapIntensity=2.2; } }); w.add(m); FOC.sampler=w; }); }
 // 측정값을 보고 알맞은 깃발 올리기 (미세먼지분석과, 산업폐수과, 생활환경과가 같이 써요)
 // 세 과의 현장 게임이 같이 쓰는 무대, 숫자 화면, 마무리
 function xStage(floorCol,camY=0.9){ const {s,c,r,cv}=FOC, grp=new THREE.Group(); const T=Math.tan(17.5*Math.PI/180), D=Math.max(9,Math.min(16,3.3/(T*c.aspect))), hw=T*D*c.aspect; s.add(grp); c.position.set(0,camY+(D-9)*0.12,D); c.lookAt(0,camY+(D-9)*0.12,0);   // 세로로 긴 휴대폰에서는 카메라를 뒤로 빼서 무대가 다 보이게 해요
@@ -1865,81 +2043,47 @@ function focusDust(M,next){ const NEED=12, O=M.opts; focusUI({hintTop:1,star:`�
       G.dust={v,k}; led.userData.show(String(v),O[k][1],120,'초미세'); tags[k].scale.setScalar(1.3); tags[k].position.z=-0.36; hint(`먼지를 다 모았어요! 신호등에 초미세먼지 ${v}, "${O[k][0]}"이 켜졌어요`); xFinish(Math.max(6,15-miss*2),grp,next,()=>{ alive=false; }); }
     sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=-0.6+Math.sin(hopT/0.3*Math.PI)*0.12; wk.who.armR.rotation.x=-1.3; r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 산업폐수과: 골프장 토양 채취. 티, 페어웨이, 그린 세 곳에서 토양 채취기로 겉흙을 파서 시료 봉투에 담아요. 농약 분석은 시험실에서 해요.
-function focusGolf(M,next){ focusUI({hintTop:1,star:'흙 0/3'}); const S=xStage(0x79b862,0.55), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo'), ob=$('#fopts');
-  const FLOOR=-0.6, sp=Math.min(1.9,(hw-0.6)*0.62), LO=12, HI=18, MAXD=24;   // 겉흙을 12~18 cm 깊이까지 파요(게임용 값)
-  c.position.y+=2.5; c.lookAt(0,FLOOR+1.05,0);   // 위에서 내려다봐야 땅 위 채취 자리가 잘 보여요
-  // 하늘, 먼 언덕, 구름
-  { const cvs=document.createElement('canvas'); cvs.width=512; cvs.height=320; const g=cvs.getContext('2d'), gr=g.createLinearGradient(0,0,0,320); gr.addColorStop(0,'#7fc0f0'); gr.addColorStop(.8,'#e3f3fb'); g.fillStyle=gr; g.fillRect(0,0,512,320);
-    g.fillStyle='rgba(255,255,255,.9)'; for(const [x,y,w] of [[90,70,60],[300,50,80],[430,110,50]]){ g.beginPath(); g.ellipse(x,y,w,w*0.3,0,0,7); g.ellipse(x+w*0.4,y-w*0.18,w*0.5,w*0.28,0,0,7); g.fill(); }
-    g.fillStyle='#a9d08a'; g.beginPath(); g.moveTo(0,260); for(let x=0;x<=512;x+=32) g.lineTo(x,236+Math.sin(x*0.018)*20); g.lineTo(512,320); g.lineTo(0,320); g.fill();
-    const t=new THREE.CanvasTexture(cvs); t.colorSpace=THREE.SRGBColorSpace; const sky=new THREE.Mesh(new THREE.PlaneGeometry(40,25),new THREE.MeshBasicMaterial({map:t})); sky.position.set(0,3.2,-9); grp.add(sky); }
-  // 넓은 러프, 줄무늬 페어웨이, 벙커, 뒤쪽 소나무 숲
-  add(22,0.3,13,0x79b862,0,FLOOR-0.16,-3,{roughness:1});
-  for(let i=0;i<10;i++) add(sp*2.6/10+0.01,0.02,2.1,i%2?0x95d670:0x84c95f,-sp*1.3+(i+0.5)*sp*2.6/10,FLOOR+0.01,0.1,{roughness:1});
-  { const bk=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.03,24),PBR(0xf1e4ba,{roughness:1})); bk.scale.z=0.55; bk.position.set(sp*0.35,FLOOR+0.02,-1.6); grp.add(bk); const lip=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,0.02,24),PBR(0x5c9c4c,{roughness:1})); lip.scale.z=0.6; lip.position.set(sp*0.35,FLOOR+0.012,-1.6); grp.add(lip); }
-  for(let i=0;i<9;i++){ const x=-4.4+i*1.1+((i*37)%5)*0.08, z=-3.2-((i*13)%4)*0.35, h=1.3+((i*7)%5)*0.16; rod(0.07,0.1,0.5,0x7a5a3c,x,FLOOR+0.25,z); for(let k=0;k<2;k++){ const m=new THREE.Mesh(new THREE.ConeGeometry(0.5-k*0.14,h*0.6,8),PBR(i%2?0x2f6f4a:0x3f8a4f,{roughness:1})); m.position.set(x,FLOOR+0.5+h*0.3+k*h*0.34,z); grp.add(m); } }
-  // 티(왼쪽): 높인 잔디 단, 티 마커, 티 위의 공
-  add(1.15,0.08,1.1,0x5fae4f,-sp,FLOOR+0.04,0.15); for(const dz of [-0.4,0.6]){ const k=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),PBR(0xe5484d)); k.position.set(-sp-0.42,FLOOR+0.13,dz); grp.add(k); }
-  rod(0.012,0.012,0.09,0xf4f5f3,-sp+0.38,FLOOR+0.125,-0.2); { const b=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,8),PBR(0xffffff)); b.position.set(-sp+0.38,FLOOR+0.2,-0.2); grp.add(b); }
-  // 그린(오른쪽): 둘레 프린지, 그린, 홀컵, 펄럭이는 깃발
-  const fr=new THREE.Mesh(new THREE.CylinderGeometry(0.98,0.98,0.03,36),PBR(0x7fcf63,{roughness:1})); fr.position.set(sp,FLOOR+0.02,0.1); fr.scale.z=0.8; grp.add(fr);
-  const green=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,0.035,36),PBR(0x5ec26a,{roughness:.9})); green.position.set(sp,FLOOR+0.03,0.1); green.scale.z=0.78; grp.add(green);
-  rod(0.06,0.06,0.01,0x1d2a22,sp+0.36,FLOOR+0.05,-0.15); rod(0.02,0.02,1.5,0xf4f5f3,sp+0.36,FLOOR+0.78,-0.15); const flag=new THREE.Mesh(new THREE.PlaneGeometry(0.46,0.3),new THREE.MeshStandardMaterial({color:0xe5484d,side:THREE.DoubleSide})); flag.position.set(sp+0.6,FLOOR+1.36,-0.15); grp.add(flag);
-  // 채취할 세 곳: 땅 위의 노란 고리와 화살표, 뒤에 세운 이름 팻말
-  const SP=[['티',-sp,0.13],['페어웨이',0,0.03],['그린',sp-0.2,0.06]].map(([n,x,up])=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.03,8,28),new THREE.MeshBasicMaterial({color:0xffd84d})); ring.rotation.x=Math.PI/2; ring.position.set(x,FLOOR+up+0.02,0.35); grp.add(ring);
-    const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.02,14),PBR(0x4a3220)); hole.position.set(x,FLOOR+up+0.012,0.35); hole.visible=false; grp.add(hole);
-    const pile=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.09,10),PBR(0x7a5a3c,{roughness:1})); pile.position.set(x+0.2,FLOOR+up+0.045,0.42); pile.visible=false; grp.add(pile);
-    rod(0.015,0.015,0.5,0x8a6f52,x,FLOOR+up+0.25,-0.55); const tag=xScreen(grp,0.72,0.2,'#2f6b4f'); tag.position.set(x,FLOOR+up+0.56,-0.54); tag.userData.show(n,'#ffffff',46);
-    const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.24,12),new THREE.MeshBasicMaterial({color:0xffd84d})); arrow.rotation.x=Math.PI; arrow.position.set(x,FLOOR+up+0.6,0.35); grp.add(arrow); return {n,x,y:FLOOR+up,ring,hole,pile,arrow}; });
-  // 토양 채취기: 손잡이, 쇠막대, 나선 날. 옆에 깊이를 보여 주는 눈금자(초록 띠가 알맞은 깊이)
-  const auger=new THREE.Group(); grp.add(auger); { const s1=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.0,10),PBR(0xb9c1c6,{metalness:.6,roughness:.3})); s1.position.y=0.5; auger.add(s1); const h=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.44,8),PBR(0xe5484d)); h.rotation.z=Math.PI/2; h.position.y=1.0; auger.add(h);
-    for(let i=0;i<4;i++){ const t=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.014,6,14),PBR(0x8d979d,{metalness:.6})); t.rotation.x=Math.PI/2+0.35; t.position.y=0.06+i*0.08; auger.add(t); } }
-  auger.visible=false;
-  const ruler=new THREE.Group(); grp.add(ruler); ruler.visible=false; { const RH=0.84, bd=new THREE.Mesh(new THREE.BoxGeometry(0.13,RH,0.03),PBR(0xf4f5f3)); bd.position.y=RH/2+0.1; ruler.add(bd);
-    const band=new THREE.Mesh(new THREE.BoxGeometry(0.135,RH*(HI-LO)/MAXD,0.034),new THREE.MeshBasicMaterial({color:0x35c46a})); band.position.y=0.1+RH*(1-(LO+HI)/2/MAXD); ruler.add(band);
-    for(let i=0;i<=4;i++){ const tk=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.008,0.036),PBR(0x4a4f55)); tk.position.set(-0.03,0.1+RH*i/4,0); ruler.add(tk); } }
-  const ptr=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.11,3),new THREE.MeshBasicMaterial({color:0xe5484d})); ptr.rotation.z=-Math.PI/2; ruler.add(ptr);
-  const dirt=[...Array(8)].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.03,6,5),PBR(0x7a5a3c)); m.visible=false; grp.add(m); return m; });
-  // 흙기둥 시료(위는 잔디, 아래는 흙)와 아이스박스
-  const core=new THREE.Group(); grp.add(core); core.visible=false; { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.3,12),PBR(0x7a5a3c,{roughness:1})); core.add(a); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.057,0.057,0.05,12),PBR(0x5fae4f)); b.position.y=0.17; core.add(b); }
-  const cT=new THREE.Vector3();
-  const NARROW=hw<3, BX=NARROW?hw-0.55:Math.min(hw-0.95,sp+1.15), BZ=0.95, LIDA=-1.9; /* 세로로 긴 휴대폰에서는 아이스박스를 오른쪽 끝에 붙여 그린을 가리지 않게 해요 */ add(0.86,0.36,0.5,0x3b82c4,BX,FLOOR+0.18,BZ,{roughness:.5}); add(0.76,0.02,0.4,0x1f3b5c,BX,FLOOR+0.365,BZ);
-  const lid=new THREE.Group(); lid.position.set(BX,FLOOR+0.37,BZ-0.25); grp.add(lid); { const m=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.07,0.54),PBR(0xf4f7f8)); m.position.set(0,0.035,0.27); lid.add(m); } lid.rotation.x=LIDA;
-  const bags=[0,1,2].map(i=>{ const g=new THREE.Group(); g.position.set(BX-0.25+i*0.25,FLOOR+0.46,BZ); g.visible=false; grp.add(g); const b=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.26,0.1),PBR(0xf4f5f3,{roughness:.6})); g.add(b); const l=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.07,0.104),PBR([0xe5484d,0xffc53d,0x3b82c4][i])); l.position.y=0.04; g.add(l); return g; });
-  { const t=xScreen(grp,0.7,0.17,'#ffffff'); t.position.set(BX,FLOOR+0.2,BZ+0.26); t.userData.show('아이스박스','#1d4fd0',44); }
-  const bar=xScreen(grp,1.3,0.38); bar.position.set(0,1.15,-1.3);
-  const wk=fxWorker(grp,{scale:0.5,hat:0xffffff}); wk.body.position.set(-sp-0.5,FLOOR,NARROW?1.05:0.6); wk.body.rotation.y=0.9;
-  let phase='pick',k=0,dig=0,hold=false,miss=0,t=0,alive=true,last=performance.now(),sadT=0,hopT=0,showT=0,popUp=0,lidT=0;
-  const clean=()=>{ alive=false; go.onpointerdown=go.onpointerup=go.onpointerleave=go.onpointercancel=null; ob.onclick=null; ob.style.display='none'; ob.style.gridTemplateColumns=''; }, off=()=>{ clean(); focusOff(grp); };
-  const ask=()=>{ phase='pick'; SP.forEach((p,i)=>p.ring.visible=p.arrow.visible=i===k); go.style.display='none'; hint(`${['①','②','③'][k]} ${SP[k].n}: 땅 위의 노란 고리를 눌러 토양 채취기를 세워요`); $('#fstar').textContent='흙 '+k+'/3'; };
-  const labels=()=>{ phase='label'; const L=shuffle(SP.map((p,i)=>[p.n,i])); ob.style.gridTemplateColumns='1fr 1fr 1fr'; ob.innerHTML=L.map(([n,i])=>`<button data-k="${i}" style="background:#2f6b4f;padding:15px 4px">${n}</button>`).join(''); ob.style.display='grid'; hint('어디에서 캔 흙일까요? 봉투에 붙일 이름표를 골라요'); };
-  ob.onclick=e=>{ const b=e.target.closest('button'); if(!b||phase!=='label') return; if(+b.dataset.k!==k){ miss++; sadT=1.1; sfx('no'); fPop('이름표가 바뀌면 안 돼요!','warn'); return; }
-    ob.style.display='none'; sfx('pop'); fPop('이름표: '+SP[k].n,'good'); phase='bag'; cT.set(bags[k].position.x,FLOOR+0.6,BZ); };
-  const tooDeep=()=>{ miss++; sadT=1.2; hold=false; sfx('no'); fPop('너무 깊어요! 겉흙만 채취해요','warn'); dig=0; popUp=0.5; hint('초록 띠 안에서 손을 떼요. 다시 꾹 눌러 파요'); };
-  go.onpointerdown=e=>{ e.preventDefault(); if(phase==='dig') hold=true; };
-  go.onpointerup=go.onpointerleave=go.onpointercancel=()=>{ if(!hold) return; hold=false; if(phase!=='dig') return;
-    if(dig<LO){ hint(`아직 얕아요(${Math.round(dig)} cm). 초록 띠까지 더 파요`); return; }
-    if(dig>HI){ tooDeep(); return; }
-    phase='lift'; go.style.display='none'; sfx('good'); hopT=0.4; const p=SP[k]; p.hole.visible=p.pile.visible=true; core.visible=true; core.position.set(p.x,p.y+0.05,0.35); cT.set(p.x,p.y+0.75,0.35); auger.visible=ruler.visible=false; dirt.forEach(m=>m.visible=false); fPop(Math.round(dig)+' cm! 딱 좋아요','good'); };
+function focusGolf(M,next){ focusUI({hintTop:1,star:'흙 0/3'}); const S=xStage(0x86c866,0.55), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo');
+  const FLOOR=-0.6, sp=Math.min(1.9,(hw-0.6)*0.62);
+  c.position.y+=1.4; c.lookAt(0,FLOOR+0.5,0);   // 조금 위에서 내려다봐야 땅 위 채취 자리가 잘 보여요
+  // 하늘과 먼 소나무 숲
+  { const cvs=document.createElement('canvas'); cvs.width=512; cvs.height=320; const g=cvs.getContext('2d'), gr=g.createLinearGradient(0,0,0,320); gr.addColorStop(0,'#8fc9f2'); gr.addColorStop(.75,'#e3f3fb'); g.fillStyle=gr; g.fillRect(0,0,512,320);
+    g.fillStyle='#a9d08a'; g.beginPath(); g.moveTo(0,250); for(let x=0;x<=512;x+=32) g.lineTo(x,226+Math.sin(x*0.018)*18); g.lineTo(512,320); g.lineTo(0,320); g.fill();
+    for(let i=0;i<26;i++){ const x=i*20+((i*37)%11), h=30+(i*13)%22; g.fillStyle=i%2?'#3f7f55':'#2f6f4a'; g.beginPath(); g.moveTo(x,262-h); g.lineTo(x-11,262); g.lineTo(x+11,262); g.fill(); }
+    const t=new THREE.CanvasTexture(cvs); t.colorSpace=THREE.SRGBColorSpace; const sky=new THREE.Mesh(new THREE.PlaneGeometry(34,21),new THREE.MeshBasicMaterial({map:t})); sky.position.set(0,4.1,-7); grp.add(sky); }
+  // 티(왼쪽) → 줄무늬 페어웨이(가운데) → 그린과 깃발(오른쪽)
+  add(1.0,0.04,0.7,0x6fbf5a,-sp,FLOOR+0.02,0.15); for(const dx of [-0.3,0.3]){ const k=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8),PBR(0xe5484d)); k.position.set(-sp+dx,FLOOR+0.08,0.0); grp.add(k); }
+  for(let i=0;i<6;i++) add(sp*1.6/6+0.01,0.03,0.9,i%2?0x8fd16a:0x7fc65c,-sp*0.8+(i+0.5)*sp*1.6/6,FLOOR+0.015,0.15);
+  const green=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.05,36),PBR(0x5ec26a,{roughness:.9})); green.position.set(sp,FLOOR+0.03,0.15); green.scale.z=0.6; grp.add(green);
+  rod(0.02,0.02,1.4,0xf4f5f3,sp+0.35,FLOOR+0.7,0.0); const flag=new THREE.Mesh(new THREE.PlaneGeometry(0.46,0.3),new THREE.MeshStandardMaterial({color:0xe5484d,side:THREE.DoubleSide})); flag.position.set(sp+0.58,FLOOR+1.25,0.0); grp.add(flag);
+  // 채취할 세 곳: 노란 고리로 표시해요
+  const SP=[['티',-sp],['페어웨이',0],['그린',sp-0.15]].map(([n,x])=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.025,8,24),new THREE.MeshBasicMaterial({color:0xffd84d})); ring.rotation.x=Math.PI/2; ring.position.set(x,FLOOR+0.06,0.3); grp.add(ring);
+    const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.02,12),PBR(0x5a3f28)); hole.position.set(x,FLOOR+0.045,0.3); hole.visible=false; grp.add(hole);
+    const tag=xScreen(grp,0.7,0.2,'#2f6b4f'); tag.position.set(x,FLOOR+0.2,0.75); tag.userData.show(n,'#ffffff',46);
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.24,12),new THREE.MeshBasicMaterial({color:0xffd84d})); arrow.rotation.x=Math.PI; arrow.position.set(x,FLOOR+0.6,0.3); grp.add(arrow); return {n,x,ring,hole,arrow}; });
+  // 토양 채취기와 시료 봉투
+  const auger=new THREE.Group(); grp.add(auger); { const s1=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.9,10),PBR(0xb9c1c6,{metalness:.6})); s1.position.y=0.45; auger.add(s1); const h=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4,8),PBR(0xe5484d)); h.rotation.z=Math.PI/2; h.position.y=0.9; auger.add(h); }
+  auger.visible=false; const core=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.3,10),PBR(0x7a5a3c)); core.visible=false; grp.add(core); const cT=new THREE.Vector3();
+  const BX=Math.min(hw-0.45,sp+1.15), bag=add(0.42,0.55,0.12,0xf4f5f3,BX,FLOOR+0.3,0.55,{roughness:.6}); const bagIn=add(0.36,0.01,0.1,0x7a5a3c,BX,FLOOR+0.06,0.56); bagIn.visible=false;
+  { const t=xScreen(grp,0.6,0.16,'#ffffff'); t.position.set(BX,FLOOR+0.42,0.62); t.userData.show('시료 봉투','#2f6b4f',44); }
+  const bar=xScreen(grp,1.2,0.34); bar.position.set(0,1.35,-0.6);
+  const wk=fxWorker(grp,{scale:0.5,hat:0xffffff}); wk.body.position.set(-sp-0.9>-hw+0.3?-sp-0.9:-sp+0.55,FLOOR,0.55); wk.body.rotation.y=0.5;
+  let phase='pick',k=0,dig=0,hold=false,miss=0,t=0,alive=true,last=performance.now(),sadT=0,hopT=0,showT=0;
+  const clean=()=>{ alive=false; go.onpointerdown=go.onpointerup=go.onpointerleave=go.onpointercancel=null; }, off=()=>{ clean(); focusOff(grp); };
+  const ask=()=>{ phase='pick'; SP.forEach((p,i)=>p.ring.visible=p.arrow.visible=i===k); hint(`${['①','②','③'][k]} ${SP[k].n}: 노란 고리를 눌러 토양 채취기를 세워요`); $('#fstar').textContent='흙 '+k+'/3'; };
+  go.onpointerdown=e=>{ e.preventDefault(); if(phase==='dig') hold=true; }; go.onpointerup=go.onpointerleave=go.onpointercancel=()=>{ hold=false; };
   cv.onpointerdown=e=>{ if(phase!=='pick') return; const x=px(e), p=SP[k];
-    if(Math.abs(x-p.x)>0.45){ const w=SP.findIndex(q=>Math.abs(x-q.x)<0.45); if(w>=0&&w!==k){ miss++; sadT=1.1; sfx('no'); fPop(SP[w].n+(w===2?'은 ':'는 ')+(w<k?'벌써 팠어요':'다음 차례예요'),'warn'); } return; }
-    phase='dig'; dig=0; auger.visible=ruler.visible=true; auger.position.set(p.x,p.y+0.02,0.35); ruler.position.set(p.x+0.34,p.y,0.3); p.ring.visible=p.arrow.visible=false; sfx('pop'); go.textContent='꾹 눌러 흙 파기'; go.style.display='block'; hint(`꾹 눌러 ${p.n}의 겉흙을 파요. 눈금이 초록 띠에 오면 손을 떼요`); };
+    if(Math.abs(x-p.x)>0.4){ const w=SP.findIndex(q=>Math.abs(x-q.x)<0.4); if(w>=0&&w!==k){ miss++; sadT=1.1; sfx('no'); fPop(SP[w].n+'는 '+(w<k?'벌써 팠어요':'다음 차례예요'),'warn'); } return; }
+    phase='dig'; dig=0; auger.visible=true; auger.position.set(p.x,FLOOR+0.06,0.3); p.ring.visible=p.arrow.visible=false; sfx('pop'); go.textContent='꾹 눌러 흙 파기'; go.style.display='block'; hint(`꾹 눌러 ${p.n}의 겉흙을 파요`); };
   $('#fclose').onclick=off; ask();
   (function loop(now){ if(!alive) return; const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; t+=dt;
-    flag.rotation.y=Math.sin(t*3)*0.4; SP.forEach(p=>{ if(p.ring.visible){ p.ring.scale.setScalar(1+Math.sin(t*6)*0.12); p.arrow.position.y=p.y+0.62+Math.abs(Math.sin(t*4))*0.18; } });
-    const p=SP[Math.min(k,2)];
-    if(phase==='dig'){ if(hold){ dig=Math.min(MAXD,dig+dt*10.5); auger.rotation.y+=dt*12; if(dig>=MAXD) tooDeep(); }
-      popUp=Math.max(0,popUp-dt); auger.position.y=p.y+0.02-dig/MAXD*0.42+Math.sin(popUp/0.5*Math.PI)*0.15; ptr.position.set(-0.13,0.1+0.84*(1-dig/MAXD),0);
-      dirt.forEach((m,i)=>{ m.visible=hold; if(hold){ const q=(t*2.2+i/8)%1, a=i*2.3; m.position.set(p.x+Math.cos(a)*q*0.3,p.y+0.05+Math.sin(q*Math.PI)*0.28,0.35+Math.sin(a)*q*0.3); } }); }
-    if(phase==='lift'){ core.position.lerp(cT,Math.min(1,dt*5)); core.rotation.y+=dt*2; if(core.position.distanceTo(cT)<0.04) labels(); }
-    if(phase==='label'){ core.rotation.y+=dt*2; core.position.y=cT.y+Math.sin(t*4)*0.03; }
-    if(phase==='bag'){ core.position.lerp(cT,Math.min(1,dt*6)); core.scale.setScalar(Math.max(0.5,core.scale.x-dt*0.8)); if(core.position.distanceTo(cT)<0.06){ core.visible=false; core.scale.setScalar(1); bags[k].visible=true; k++; hopT=0.4; $('#fstar').textContent='흙 '+k+'/3';
-        if(k<3) ask(); else { phase='done'; G.golfMiss=miss; sfx('ok'); fPop('토양 채취 끝!','good'); hint('세 봉투를 아이스박스에 담았어요. 차갑게 시험실로 가져가요!'); setTimeout(()=>{ if(!alive) return; clean(); focusOff(grp); next(); },2400); } } }
-    if(phase==='done'){ lidT=Math.min(1,lidT+dt*1.6); lid.rotation.x=LIDA*(1-lidT); bags.forEach(b=>b.position.y=FLOOR+0.46-lidT*0.2); }
-    // 연구원은 지금 파는 자리 옆으로 걸어가요
-    { const tx=(k<3?SP[k].x:BX-0.9)-0.5, bx=wk.body.position.x, d=tx-bx, mv=Math.abs(d)>0.03; if(mv) wk.body.position.x+=Math.sign(d)*Math.min(Math.abs(d),dt*1.8); animPerson(wk.who,mv,dt); wk.body.rotation.y=mv?(d>0?Math.PI/2:-Math.PI/2):0.9; }
-    showT-=dt; if(showT<=0){ showT=0.08; const inB=dig>=LO&&dig<=HI; if(phase==='dig') bar.userData.show(Math.round(dig)+' cm',inB?'#7ff0b8':dig>HI?'#ff7b7b':'#ffd84d',70,p.n+' · 깊이 '+LO+'~'+HI+' cm','#fff'); else bar.userData.show(k+' / 3','#7ff0b8',70,'토양 시료','#fff'); }
-    sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=FLOOR+Math.sin(hopT/0.4*Math.PI)*0.15; if(hold){ wk.who.armR.rotation.x=wk.who.armL.rotation.x=-1.2+Math.sin(t*14)*0.12; } r.render(s,c); requestAnimationFrame(loop); })(last); }
+    flag.rotation.y=Math.sin(t*3)*0.4; SP.forEach(p=>{ if(p.ring.visible){ p.ring.scale.setScalar(1+Math.sin(t*6)*0.12); p.arrow.position.y=FLOOR+0.62+Math.abs(Math.sin(t*4))*0.18; } });
+    if(phase==='dig'){ if(hold){ dig=Math.min(1,dig+dt/1.4); auger.rotation.y+=dt*10; } auger.position.y=FLOOR+0.06-dig*0.3;
+      if(dig>=1){ phase='lift'; hold=false; go.style.display='none'; sfx('good'); const p=SP[k]; p.hole.visible=true; core.visible=true; core.position.set(p.x,FLOOR+0.4,0.3); cT.set(BX,FLOOR+0.5,0.55); auger.visible=false; fPop(p.n+' 흙 담기!','good'); } }
+    if(phase==='lift'){ core.position.lerp(cT,Math.min(1,dt*5)); if(core.position.distanceTo(cT)<0.05){ core.visible=false; k++; bagIn.visible=true; bagIn.scale.y=k*12; bagIn.position.y=FLOOR+0.06+k*0.06; $('#fstar').textContent='흙 '+k+'/3';
+        if(k<3) ask(); else { phase='done'; hopT=0.4; G.golfMiss=miss; sfx('ok'); fPop('토양 채취 끝!','good'); hint('세 곳의 흙을 모두 담았어요. 차갑게 시험실로 가져가요!'); setTimeout(()=>{ if(!alive) return; clean(); focusOff(grp); next(); },1900); } } }
+    showT-=dt; if(showT<=0){ showT=0.12; bar.userData.show(phase==='dig'||phase==='lift'?Math.round(dig*100)+'%':k+' / 3',phase==='dig'?'#ffd84d':'#7ff0b8',64,phase==='dig'||phase==='lift'?SP[Math.min(k,2)].n+' 흙 파기':'토양 시료'); }
+    sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=FLOOR+Math.sin(hopT/0.4*Math.PI)*0.15; wk.who.armR.rotation.x=hold?-1.3:0; r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 생활환경과: 어린이집 실내공기질 검사(총부유세균, 충돌법). 포집기 높이 맞추기 → 한천배지 끼우기 → 공기 채취(아이들이 부딪히지 않게!) → 아이스박스. 배양과 판정은 시험실에서 해요(focusBioLab)
 function focusBio(M,next){ focusUI({hintTop:1,star:'높이 0.9 m'}); const S=xStage(0xe8d6b0,0.5), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo'), ob=$('#fopts');
   const FLOOR=-0.6, K=0.62, SX=-0.25, PLX=-Math.min(2.3,hw-0.6), ICX=Math.min(2.3,hw-0.6), VOL=20, LIMIT=800;   // K: 1 m를 화면 길이로 바꾸는 비율
@@ -1947,7 +2091,13 @@ function focusBio(M,next){ focusUI({hintTop:1,star:'높이 0.9 m'}); const S=xSt
   add(9,3.4,0.2,0xfff3d6,0,1.1,-1.5,{roughness:1}); add(9,0.5,0.22,0xffc9a3,0,-0.35,-1.45,{roughness:1});
   for(const x of [-2.6,2.6]){ add(1.3,1.0,0.06,0xbfe6f5,x,1.45,-1.37); add(1.42,0.07,0.08,0xffffff,x,1.98,-1.36); add(1.42,0.07,0.08,0xffffff,x,0.92,-1.36); add(0.06,1.1,0.08,0xffffff,x,1.45,-1.36); }
   [[0xff8fa3,-1.3],[0x95d98b,-0.6],[0x6ec6ff,0.6],[0xffd166,1.3]].forEach(([col,x],i)=>{ add(0.5,0.4,0.03,0xffffff,x,1.75,-1.38); add(0.36,0.26,0.03,col,x,1.75,-1.36); });
-  { const tag=xScreen(grp,1.6,0.32,'#ff8fa3'); tag.position.set(0,2.45,-1.37); tag.userData.show('정원어린이집 · 해님반','#ffffff',26); }
+  { const cv2=document.createElement('canvas'); cv2.width=640; cv2.height=220; const g=cv2.getContext('2d');   // 어린이집 반 간판: 크림색 판에 분홍 테두리, 왼쪽에 해
+    const rr=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+    rr(8,8,624,204,46); g.fillStyle='#fffaf1'; g.fill(); g.lineWidth=12; g.strokeStyle='#f6b3c6'; g.stroke(); rr(30,30,580,160,30); g.lineWidth=3; g.setLineDash([10,10]); g.strokeStyle='#f9cfdb'; g.stroke(); g.setLineDash([]);
+    g.save(); g.translate(132,110); g.fillStyle='#ffc94d'; for(let i=0;i<10;i++){ g.rotate(Math.PI/5); g.beginPath(); g.ellipse(0,-50,7,14,0,0,Math.PI*2); g.fill(); } g.beginPath(); g.arc(0,0,34,0,Math.PI*2); g.fill();
+    g.fillStyle='#8a5a3c'; g.beginPath(); g.arc(-11,-4,4,0,Math.PI*2); g.arc(11,-4,4,0,Math.PI*2); g.fill(); g.strokeStyle='#8a5a3c'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.arc(0,4,12,0.2,Math.PI-0.2); g.stroke(); g.restore();
+    g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#8e4d66'; g.font=`bold 38px ${FONT}`; g.fillText('정원어린이집',392,72); g.fillStyle='#c63f6c'; g.font=`bold 78px ${FONT}`; g.fillText('해님반',392,144);
+    const tx=new THREE.CanvasTexture(cv2); tx.colorSpace=THREE.SRGBColorSpace; const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.75,0.6),new THREE.MeshBasicMaterial({map:tx,transparent:true})); tag.position.set(0,2.42,-1.37); grp.add(tag); }
   // 바닥에서 높이를 재는 눈금자. 초록 띠가 1.2~1.5 m예요
   { const RX=SX-0.75; add(0.08,2.1*K,0.04,0xffffff,RX,FLOOR+1.05*K,0.05); add(0.1,0.3*K,0.05,0x35c98a,RX,FLOOR+1.35*K,0.07);
     for(let m=0.5;m<=2.01;m+=0.5){ add(0.18,0.025,0.05,0x17323a,RX,FLOOR+m*K,0.08); const l=xScreen(grp,0.42,0.16,'#fff3d6'); l.position.set(RX-0.34,FLOOR+m*K,0.06); l.userData.show(m.toFixed(1)+' m','#17323a',64); } }
@@ -1958,11 +2108,13 @@ function focusBio(M,next){ focusUI({hintTop:1,star:'높이 0.9 m'}); const S=xSt
     for(let i=0;i<10;i++){ const a=i/10*Math.PI*2, h=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.02,6),PBR(0x2b2f36)); h.position.set(Math.cos(a)*0.12,0.16,Math.sin(a)*0.12); head.add(h); }
     const box2=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.16,0.2),PBR(0x5d6b7a)); box2.position.set(0,-0.2,0); head.add(box2); }
   const led=new THREE.Mesh(new THREE.SphereGeometry(0.03,8,6),new THREE.MeshBasicMaterial({color:0x444444})); led.position.set(0.1,-0.18,0.11); head.add(led);
-  const scr=xScreen(grp,0.9,0.36); scr.position.set(SX,1.75,0.2);
+  const scr=xScreen(grp,0.9,0.36); scr.position.set(SX,1.5,0.2);
   // 한천배지(뚜껑 덮인 둥근 접시)와 아이스박스
-  add(0.7,0.5,0.5,0xffffff,PLX,FLOOR+0.25,0.4); const plate=new THREE.Group(); grp.add(plate);
-  { const d=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.04,24),PBR(0xf4ecc4,{roughness:.6})); plate.add(d); const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.02,24),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.45,roughness:.1})); lid.position.y=0.03; plate.add(lid); plate.userData.lid=lid; }
-  plate.position.set(PLX,FLOOR+0.53,0.4); const pT=plate.position.clone();
+  add(0.7,0.5,0.5,0xffffff,PLX,FLOOR+0.25,0.4); add(0.56,0.03,0.42,0x6ec6ff,PLX,FLOOR+0.515,0.4); const plate=new THREE.Group(); grp.add(plate);   // 흰 탁자 위 하늘색 쟁반
+  { const t=xScreen(grp,0.62,0.18,'#ffffff'); t.position.set(PLX,FLOOR+0.32,0.66); t.userData.show('한천배지','#b36b00',46); }
+  const pArrow=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.2,12),new THREE.MeshBasicMaterial({color:0xffb703})); pArrow.rotation.x=Math.PI; grp.add(pArrow);
+  { const d=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.04,24),PBR(0xd9820f,{roughness:.6})); plate.add(d); const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.02,24),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.22,roughness:.1})); lid.position.y=0.03; plate.add(lid); plate.userData.lid=lid; }
+  plate.position.set(PLX,FLOOR+0.62,0.4); plate.rotation.x=0.95; plate.scale.setScalar(1.35); const pT=plate.position.clone();   // 탁자 위에서는 카메라 쪽으로 세워 잘 보이게
   const ice=new THREE.Group(); grp.add(ice); { const b=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.5,0.5),PBR(0x3b82c4,{roughness:.6})); ice.add(b); const w=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.08,0.52),PBR(0xffffff)); w.position.y=0.12; ice.add(w); }
   const iceLid=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.08,0.54),PBR(0xffffff)); iceLid.position.set(0,0.29,0); ice.add(iceLid); ice.position.set(ICX,FLOOR+0.25,0.4);
   const wk=fxWorker(grp,{scale:0.5}); wk.body.position.set(SX+0.75,FLOOR,0.35); wk.body.rotation.y=-0.6;
@@ -1989,6 +2141,7 @@ function focusBio(M,next){ focusUI({hintTop:1,star:'높이 0.9 m'}); const S=xSt
   (function loop(now){ if(!alive) return; const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; t+=dt; pt+=dt;
     const hy=FLOOR+hgt*K; head.position.set(SX+(shake>0?Math.sin(t*60)*0.04:0),hy,0.2); pole.scale.y=Math.max(0.05,hy-(FLOOR+0.55)); pole.position.y=(hy+FLOOR+0.55)/2-0.1; shake=Math.max(0,shake-dt);
     if(phase==='plate2'||phase==='ready'||phase==='sample') pT.y=hy+0.2; plate.position.lerp(pT,Math.min(1,dt*6));
+    pArrow.visible=phase==='plate'; pArrow.position.set(PLX,FLOOR+1.0+Math.abs(Math.sin(t*4))*0.15,0.4); { const on=phase==='plate'; plate.rotation.x+=((on?0.95:0)-plate.rotation.x)*Math.min(1,dt*6); const sc=plate.scale.x+((on?1.35:1)-plate.scale.x)*Math.min(1,dt*6); plate.scale.setScalar(sc); }   // 배지를 눌러야 할 때 화살표로 알려요
     if(phase==='sample'){ L=Math.min(VOL,L+dt*2.6); led.material.color.set(Math.sin(t*10)>0?0x35c98a:0x1d5a3e); head.children[1].rotation.y+=dt*20;
       if(t>kidAt&&L<VOL-2.5){ const k=kids.find(k=>k.st==='off'); if(k){ k.dir=Math.random()<0.5?1:-1; k.x=SX-k.dir*(hw+0.6); k.st='come'; k.b.visible=true; } kidAt=t+2.4+Math.random()*1.6; }
       if(L>=VOL){ phase='ice'; led.material.color.set(0x444444); sfx('ok'); fPop('공기 20 L 채취 끝!','good'); hint('배지를 꺼내 뚜껑을 닫고, 오른쪽 아이스박스를 눌러 담아요'); kids.forEach(k=>{ if(k.st==='come'){ k.st='back'; k.dir*=-1; } }); }
@@ -2010,15 +2163,15 @@ function focusBioLab(next){ focusUI({hintTop:1,star:'배양 준비'}); const S=x
     for(const y of [-0.25,0.15]){ const sh=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.03,0.3),PBR(0xcfd6da,{metalness:.5})); sh.position.set(-0.05,y,0.3); inc.add(sh); } }
   const door=new THREE.Group(); door.position.set(-0.6,0,0.42); inc.add(door); { const g=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.05,0.04),new THREE.MeshPhysicalMaterial({color:0xdff3ff,transparent:true,opacity:.35,roughness:.1})); g.position.x=0.55; door.add(g); const h=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.3,0.06),PBR(0x5d6b7a)); h.position.set(1.0,0,0.04); door.add(h); }
   inc.position.set(INX,1.0,-0.6); const scr=xScreen(grp,0.9,0.36); scr.position.set(INX,1.95,-0.55);
-  const plate=new THREE.Group(); grp.add(plate); { const d=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.04,24),PBR(0xf4ecc4,{roughness:.6})); plate.add(d); const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.02,24),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.45,roughness:.1})); lid.position.y=0.03; plate.add(lid); }
+  const plate=new THREE.Group(); grp.add(plate); { const d=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.04,24),PBR(0xe8a33d,{roughness:.6})); plate.add(d); const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.02,24),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.45,roughness:.1})); lid.position.y=0.03; plate.add(lid); }
   plate.scale.setScalar(1.8); plate.position.set(ICX,0.75,-0.4); plate.visible=false; const pT=plate.position.clone();
   const wk=fxWorker(grp,{scale:0.5}); wk.body.position.set(0,FLOOR,0.6);
   // 배양이 끝난 배지를 크게 보여 주는 화면
   const big=new THREE.Group(); big.visible=false; grp.add(big); const dim=new THREE.Mesh(new THREE.PlaneGeometry(40,30),new THREE.MeshBasicMaterial({color:0x0b1a20,transparent:true,opacity:.6,depthWrite:false})); dim.position.z=2.2; big.add(dim);
-  { const d=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,0.08,48),PBR(0xf1e3a6,{roughness:.55})); d.rotation.x=Math.PI/2; d.position.set(0,0.45,2.4); big.add(d); const rim=new THREE.Mesh(new THREE.TorusGeometry(1.17,0.04,8,48),PBR(0xffffff,{roughness:.2})); rim.position.set(0,0.45,2.45); big.add(rim); }
+  { const d=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,0.08,48),PBR(0xe3a446,{roughness:.55})); d.rotation.x=Math.PI/2; d.position.set(0,0.45,2.4); big.add(d); const rim=new THREE.Mesh(new THREE.TorusGeometry(1.17,0.04,8,48),PBR(0xffffff,{roughness:.2})); rim.position.set(0,0.45,2.45); big.add(rim); }
   const N=6+Math.floor(Math.random()*15), cols=[], hits=[];
   for(let i=0;i<N;i++){ let x,y,ok,n=0; do{ const a=Math.random()*6.28, rr=Math.sqrt(Math.random())*0.95; x=Math.cos(a)*rr; y=Math.sin(a)*rr; ok=cols.every(o=>Math.hypot(o.userData.x-x,o.userData.y-y)>0.26); }while(!ok&&++n<80);
-    const sz=0.05+Math.random()*0.05, m=new THREE.Mesh(new THREE.SphereGeometry(sz,14,10),PBR([0xfffbe8,0xf7e08a,0xffd9b0,0xffffff][i%4],{roughness:.4})); m.scale.z=0.45; m.position.set(x,0.45+y,2.47); m.userData={x,y,got:false}; big.add(m); cols.push(m);
+    const sz=0.05+Math.random()*0.05, m=new THREE.Mesh(new THREE.SphereGeometry(sz,14,10),PBR([0xfffbe8,0xffffff,0xfff3dc,0xf6f1e4][i%4],{roughness:.4})); m.scale.z=0.45; m.position.set(x,0.45+y,2.47); m.userData={x,y,got:false}; big.add(m); cols.push(m);
     const h=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); h.position.copy(m.position); h.userData.col=m; big.add(h); hits.push(h); }
   const ray=new THREE.Raycaster(), v2=new THREE.Vector2();
   let phase='ice',got=0,t=0,miss=0,alive=true,last=performance.now(),sadT=0,hopT=0,showT=0,incT=0,doorA=0;
@@ -2092,7 +2245,10 @@ function focusWeigh(done){ G.receipt='A-'+new Date().getFullYear()+'-'+String(10
   for(const x of [-0.7,0.7]) for(const z of [-0.25,0.85]) add(0.04,1.3,0.04,0x9aa0a6,x,0.35,z); add(1.44,0.04,1.14,0x9aa0a6,0,1.0,0.3);
   const scr=xScreen(grp,1.1,0.26,'#0b1512'); scr.position.set(0,-0.45,0.91); scr.userData.show('0.0 mg','#7ff0b8',52);
   const note=xScreen(grp,1.5,0.5,'#fff8d6'); note.position.set(Math.min(1.9,S.hw-0.9),1.55,-1.36); note.userData.show(before.toFixed(1)+' mg','#5a4500',50,'채취 전 필터','#5a4500');
-  add(0.8,0.05,0.8,0xffffff,FX0,-0.58,0.6); const filt=new THREE.Group(); { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.03,24),PBR(0xf5f2ea)); filt.add(a); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.035,24),PBR(0x8a8378,{roughness:1})); filt.add(b); } filt.position.set(FX0,-0.53,0.6); grp.add(filt);
+  add(0.8,0.05,0.8,0x5d7f99,FX0,-0.58,0.6);   // 진한 청회색 받침: 흰 필터가 잘 보여요
+  { const t=xScreen(grp,0.8,0.18,'#ffffff'); t.position.set(FX0,-0.47,1.02); t.userData.show('채취한 필터','#1d4fd0',44); }
+  const fArrow=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.2,12),new THREE.MeshBasicMaterial({color:0xffb703})); fArrow.rotation.x=Math.PI; grp.add(fArrow);
+  const filt=new THREE.Group(); { const a=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.03,24),PBR(0xffffff)); filt.add(a); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.035,24),PBR(0x5f574b,{roughness:1})); filt.add(b); } filt.position.set(FX0,-0.3,0.6); filt.rotation.x=1.0; grp.add(filt);   // 받침 위에서는 카메라 쪽으로 세워요
   const dryer=new THREE.Group(); grp.add(dryer); { const bx=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.75,0.95),new THREE.MeshPhysicalMaterial({color:0xfff1c9,transparent:true,opacity:.3,roughness:.1,depthWrite:false})); bx.position.set(FX0,-0.2,0.6); dryer.add(bx); }
   const dryScr=xScreen(dryer,1.0,0.36,'#0b1512'); dryScr.position.set(FX0,0.42,0.6); dryScr.userData.show('20.0 ℃ · 0 h','#7ff0b8',44,'항온항습 건조','#7ff0b8');
   const fT=filt.position.clone(), wk=fxWorker(grp,{scale:0.5}); wk.body.position.set(Math.min(1.5,S.hw-0.6),-0.6,-0.5);
@@ -2112,18 +2268,19 @@ function focusWeigh(done){ G.receipt='A-'+new Date().getFullYear()+'-'+String(10
       phase='drying'; dryT=0; ob.style.display='none'; sfx('good'); hint('20 ± 5.6 ℃를 지키며 24시간 넘게 말리는 중이에요…'); return; }
     if(phase!=='calc') return;
     if(+b.dataset.v!==d){ tries++; sadT=1; sfx('no'); fPop('다시!','warn'); b.style.opacity=.35; hint('채취 후 무게에서 채취 전 무게를 빼요'); return; }
-    phase='end'; G.air.weigh=tries?4:10; ob.style.display='none'; $('#fstar').textContent='먼지 '+d.toFixed(1)+' mg'; sfx('ok'); fConfetti(); fPop('★ 먼지 '+d.toFixed(1)+' mg','good');
+    phase='end'; G.air.weigh=tries?4:10; G.dustMg=d; ob.style.display='none'; $('#fstar').textContent='먼지 '+d.toFixed(1)+' mg'; sfx('ok'); fConfetti(); fPop('★ 먼지 '+d.toFixed(1)+' mg','good');
     hint(`접수 번호 ${G.receipt}. 이 무게를 빨아들인 가스의 양으로 나누면 먼지 농도가 나와요`); setTimeout(()=>{ alive=false; ob.onclick=null; focusOff(grp); done(); },3000); };
   $('#fclose').onclick=off;
   (function loop(now){ if(!alive) return; const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; t+=dt; pt+=dt;
     if(phase==='drying'){ dryT+=dt; const hr=Math.min(24,Math.floor(dryT/2.6*24)); showT-=dt; if(showT<=0){ showT=0.12; dryScr.userData.show((20+Math.sin(t*5)*0.8).toFixed(1)+' ℃ · '+hr+' h',hr>=24?'#ffe14d':'#7ff0b8',44,'항온항습 건조','#7ff0b8'); }
       if(dryT>=3.1){ phase='place'; dryer.visible=false; sfx('ok'); fPop('24시간 건조 끝!','good'); hint('잘 마른 필터를 눌러 정밀 저울에 올려요'); } }
     filt.position.lerp(fT,Math.min(1,dt*5)); if(phase==='settle'&&pt<0.6) filt.position.y+=Math.sin(pt/0.6*Math.PI)*0.04;
+    { const up=phase==='dry'||phase==='drying'||phase==='place'; filt.rotation.x+=((up?1.0:0)-filt.rotation.x)*Math.min(1,dt*6); fArrow.visible=phase==='place'; fArrow.position.set(FX0,0.15+Math.abs(Math.sin(t*4))*0.15,0.6); }   // 저울에 올리면 다시 평평하게
     if(phase==='settle'){ showT-=dt; if(showT<=0){ showT=0.09; const amp=Math.max(0,3*(1-pt/2.1)), on=pt>0.5; scr.userData.show((on?after+(Math.random()-0.5)*2*amp:0).toFixed(1)+' mg',pt>2.2?'#ffe14d':'#7ff0b8',52); } }
     sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=-0.6+Math.sin(hopT/0.35*Math.PI)*0.15; r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 대기환경과: 굴뚝 사다리 오르기. 쉬는 곳(발판)마다 안전고리를 걸어야 계속 올라갈 수 있어요. 올라갈수록 마을이 발아래로 멀어져요.
 function focusClimb(next){ const {s,c,r}=FOC; focusUI({hintTop:1,go:'⬆ 오르기',sub:1,star:'높이 0 m'}); const hint=t=>$('#fhint').textContent=t, go=$('#fgo'), sub=$('#fsub'), grp=new THREE.Group(); s.add(grp);
-  const subOld=sub.textContent; sub.textContent='🪝 안전고리 걸기';
+  const subOld=sub.textContent; sub.textContent='🔗 안전고리 걸기';
   const put=(geo,m,x,y,z,p=grp)=>{ const k=new THREE.Mesh(geo,m); k.position.set(x,y,z); p.add(k); return k; }, B=(w,h,d)=>new THREE.BoxGeometry(w,h,d), TOP=12, U=1.1, R=1.7, STEEL=PBR(0x5d6b71,{metalness:.5,roughness:.5});
   // 하늘, 땅, 멀리 보이는 마을
   const skyC=document.createElement('canvas'); skyC.width=8; skyC.height=256; { const g=skyC.getContext('2d'), gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#6fb6ea'); gr.addColorStop(1,'#e6f6fb'); g.fillStyle=gr; g.fillRect(0,0,8,256); }
@@ -2308,7 +2465,7 @@ function xGame(k){ return {d:focusDust,i:focusGolf,l:focusBio,g:focusVeg}[k]; }
 function xReport(){ const st=G.xStars||0, k=G.xk; G.done[k]=true; let extra='';
   if(k==='d'&&G.dust){ const o=XMS.d.opts[G.dust.k]; setDust(String(G.dust.v),o[1],G.dust.k>=2?'주의보 발령':o[0]); G.airK=G.dust.k; G.alertLeft=G.airK>=2?90:0; setMasks(G.airK>=2); WALKERS.forEach(w=>w.told=false);
     extra=(G.airK>=2?'<p style="font-weight:700">📢 주의보 발령 중! 모두 마스크를 썼어요. 조금 뒤에 해제돼요.</p>':G.airK===0?'<p style="font-weight:700">🌤️ 공기가 좋아요! 원장님께 가 보세요.</p>':'')+`<p style="font-weight:700">마을 미세먼지 신호등에 <b style="color:${o[1]}">초미세 ${G.dust.v} · ${o[0]}</b>이 켜졌어요!</p>`; }
-  openMini(`<div class="card"><h3>보고 완료!</h3><div class="stars" style="font-size:30px">★ ${st} / 15</div>${stampsHtml(k)}<p style="font-weight:800;color:#c8102e">도장 쾅! ${XM.name} · ${XM.job} 완료</p>${extra}
+  openMini(`<div class="card rep"><h3>보고 완료!</h3><div class="stars" style="font-size:30px">★ ${st} / 15</div>${stampsHtml(k)}<p style="font-weight:800;color:#c8102e">도장 쾅! ${XM.name} · ${XM.job} 완료</p>${extra}
     <div class="fact"><b>알고 계셨나요?</b><br>${XM.fact}</div><button class="go" id="ok">마을 둘러보기</button></div>`); $('#ok').addEventListener('click',()=>{ closeMini(); setStep(0); }); }
 // 효과음: 파일 없이 소리를 직접 만들어요
 let AC=null;
