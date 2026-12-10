@@ -176,7 +176,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 .prog div{height:100%;width:0;background:var(--teal)}
 
 /* 시작 */
-#start{position:absolute;inset:0;z-index:40;background:linear-gradient(#e6f2f2 0%,#eef6f2 60%,#eaf4ee 100%);display:flex;align-items:center;justify-content:center;padding:24px 24px 150px;overflow:auto}
+#start{position:absolute;inset:0;z-index:40;background:linear-gradient(#e6f2f2 0%,#eef6f2 60%,#eaf4ee 100%);display:flex;align-items:flex-start;justify-content:center;padding:calc(40px + env(safe-area-inset-top)) 24px 150px;overflow:auto}
 #start .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(32vh,250px);pointer-events:none}
 #start .petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #start .petals i{position:absolute;top:-4%;width:9px;height:7px;border-radius:60% 0 60% 0;background:#f5bfd1;opacity:.9;animation:spetal linear infinite}
@@ -184,7 +184,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 @keyframes spetal{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(28px,52vh) rotate(180deg)}100%{transform:translate(-6px,104vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#start .petals{display:none}}
 @media (min-aspect-ratio:1/1){#start{padding-bottom:120px}#start .scene{height:min(24vh,250px)}#start .pre{margin-top:10px}#start .bar{margin-top:16px}#start input{margin-top:16px}#badge{margin:12px auto 14px}#badge .face{width:52px;height:52px}}   /* 가로로 넓은 화면: 마을 그림과 겹치지 않게 조금 촘촘하게 */
-#start .box{position:relative;width:100%;max-width:360px;text-align:center;animation:sfade .7s ease-out both}
+#start .box{position:relative;width:100%;max-width:360px;text-align:center;animation:sfade .7s ease-out both;margin:auto 0}   /* 화면이 짧으면 위가 잘리지 않고 아래로 내려 볼 수 있게 */
 @keyframes sfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #start .ic{width:46px;height:46px;color:#4f8c87;display:block;margin:0 auto}
 #start .org{color:#4f8c87;font-size:14px;letter-spacing:.14em;margin-top:12px}
@@ -220,6 +220,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #endScr .again{display:block;margin:12px auto 0;background:rgba(255,255,255,.85);border:1px solid #d3e3e1;border-radius:999px;padding:8px 18px;color:#5f7d7a;font-size:14px;font-family:inherit;cursor:pointer}
 #start .go{background:#4f8c87;box-shadow:none;border-radius:14px;font-weight:600;letter-spacing:.04em}
 #start .go:active{background:#3f7570}
+@media (max-aspect-ratio:1/1) and (max-height:780px){#start{padding:calc(36px + env(safe-area-inset-top)) 22px 112px}#start .scene{height:min(20vh,170px)}#start .ic{width:36px;height:36px}#start .org{margin-top:6px;font-size:13px}#start .pre{margin-top:10px;font-size:15px}#start h1{font-size:27px}#start .sub{margin-top:6px;font-size:14px}#start .bar{margin-top:14px}#start input{margin-top:16px;padding:11px}#badge{margin:12px auto 12px;width:170px}#badge .face{width:46px;height:46px;margin-top:8px}#badge .nm{padding:2px 8px 10px;font-size:17px}}   /* 휴대폰 메신저 안 브라우저처럼 세로가 짧은 화면 */
 #err{color:var(--warn);font-weight:700;font-size:13px;min-height:18px;margin-top:6px}
 .bw{display:flex;flex-direction:column;align-items:center}
 .bw .cap{width:32px;height:10px;background:#3b82c4;border-radius:4px 4px 0 0;transition:transform .2s}
@@ -1545,6 +1546,18 @@ const MAPCAM=(()=>{ const c=new THREE.PerspectiveCamera(36,1400/1000,10,1400); c
 function mapPos(x,z,y=0){ const v=new THREE.Vector3(x,y,z).project(MAPCAM); return `left:${((v.x+1)/2*100).toFixed(2)}%;top:${((1-v.y)/2*100).toFixed(2)}%`; }
 function mapShot(){ const W=1400, H=1000, sz=new THREE.Vector2(); renderer.getSize(sz); const pr=renderer.getPixelRatio(), fog=scene.fog; scene.fog=null; renderer.setPixelRatio(1); renderer.setSize(W,H,false);
   renderer.render(scene,MAPCAM); const url=renderer.domElement.toDataURL('image/jpeg',0.86); scene.fog=fog; renderer.setPixelRatio(pr); renderer.setSize(sz.x,sz.y,false); renderer.render(scene,camera); return url; }
+// 지도 이름표가 서로 겹치면(휴대폰처럼 좁은 화면) 겹친 만큼 위아래(또는 옆)로 살짝 밀어 떨어뜨려요
+function spreadLabels(wrap){ if(!wrap) return; const W=wrap.clientWidth, H=wrap.clientHeight, gap=3;
+  const L=[...wrap.querySelectorAll('.pl,.me,.goal')].map(e=>{ const r=e.getBoundingClientRect(); return {e,w:r.width,h:r.height,x:parseFloat(e.style.left)/100*W,y:parseFloat(e.style.top)/100*H,fix:!e.classList.contains('pl')}; });   // 내 위치·임무 장소 표시는 제자리에 두고, 이름표만 비켜요
+  for(let it=0;it<80;it++){ let moved=false;
+    for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const a=L[i], b=L[j];
+      if(a.fix&&b.fix) continue;
+      const ox=(a.w+b.w)/2+gap-Math.abs(a.x-b.x), oy=(a.h+b.h)/2+gap-Math.abs(a.y-b.y); if(ox<=0||oy<=0) continue; moved=true;
+      const ka=a.fix?0:b.fix?1:.5, kb=b.fix?0:a.fix?1:.5;
+      if(oy<=ox*1.6){ const d=(a.y<b.y||(a.y===b.y&&i<j))?-1:1; a.y+=d*oy*ka; b.y-=d*oy*kb; } else { const d=a.x<b.x?-1:1; a.x+=d*ox*ka; b.x-=d*ox*kb; } }
+    for(const a of L){ if(a.fix) continue; a.x=Math.min(W-a.w/2-2,Math.max(a.w/2+2,a.x)); a.y=Math.min(H-a.h/2-2,Math.max(a.h/2+2,a.y)); }
+    if(!moved) break; }
+  for(const a of L){ if(a.fix) continue; a.e.style.left=(a.x/W*100).toFixed(2)+'%'; a.e.style.top=(a.y/H*100).toFixed(2)+'%'; } }
 function openMap(){ if(G.inside){ toast('지도는 건물 밖에서 볼 수 있어요'); return; } if(document.querySelector('#mapScr')) return;
   const was=G.lock; G.lock=true; const pos=(x,z)=>mapPos(x,z,0);
   const e=G.driving&&drv?drv.position:player.g.position, tgt=STEPS[G.step]&&STEPS[G.step].at&&STEPS[G.step].at(), el=document.createElement('div'); el.id='mapScr';
@@ -1552,7 +1565,8 @@ function openMap(){ if(G.inside){ toast('지도는 건물 밖에서 볼 수 있�
     <div class="mwrap"><img src="${mapShot()}" alt="하늘에서 내려다본 우리동네">${MAP_PLACES().map(([n,x,z])=>`<span class="pl" style="${pos(x,z)}">${n}</span>`).join('')}
     ${tgt?`<span class="goal" style="${pos(tgt[0],tgt[1])}"></span>`:''}<span class="me" style="${pos(e.x,e.z)}"></span></div>
     <div class="mfoot"><span><i style="background:#3b9eff"></i>지금 내 위치</span>${tgt?'<span><i style="background:#ffd166"></i>지금 임무 장소</span>':''}</div></div>`;
-  document.body.appendChild(el); const close=()=>{ el.remove(); G.lock=was; }; $('#mapX').addEventListener('click',close); el.addEventListener('click',ev=>{ if(ev.target===el) close(); }); }
+  document.body.appendChild(el); const im=el.querySelector('.mwrap img'); (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>spreadLabels(el.querySelector('.mwrap')));
+  const close=()=>{ el.remove(); G.lock=was; }; $('#mapX').addEventListener('click',close); el.addEventListener('click',ev=>{ if(ev.target===el) close(); }); }
 $('#pMap').addEventListener('click',openMap);
 $('#pExit').addEventListener('click',()=>{ if(G.lock||document.querySelector('#endScr')) return; goodbye(); });
 // 퇴근(마무리) 화면: 첫 화면과 같은 물빛 바탕에 오늘 받은 임명장(또는 도장)을 보여 주고, 다시 들어갈 수 있어요
