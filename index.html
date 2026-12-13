@@ -970,7 +970,7 @@ const PLAY={state:'wait',jets:[],kids:[],board:null};
   for(let i=0;i<5;i++){ const k=makePerson({coat:KC[i],hair:[0x2b2622,0x5a4632,0x8a5a2b][i%3],pants:0x3d4a6b}); k.g.scale.setScalar(0.62); const wx=PGX+1+i*1.9, wz=PGZ+14.5+(i%2)*1.3;
     k.g.position.set(wx,0,wz); k.g.rotation.y=Math.PI; PLAY.kids.push({p:k,wx,wz,tx:wx,tz:wz,t:Math.random()*3,sigh:3+i*1.7}); } }
 function setPlay(st){ PLAY.state=st; if(PLAY.board) scene.remove(PLAY.board);
-  const T={wait:['수질 검사를 기다리는 중','rgba(255,197,61,.95)','#3b2a00'],ok:['수질 적합 · 물놀이 운영 중','rgba(18,165,148,.95)','#fff'],bad:['수질 부적합 · 운영 중지','rgba(229,72,77,.95)','#fff']}[st];
+  const T={wait:['수질 검사를 기다리는 중','rgba(255,197,61,.95)','#3b2a00'],ok:['😊 수질 적합 · 물놀이 운영 중','rgba(18,165,148,.95)','#fff'],bad:['☹️ 수질 부적합 · 운영 중지','rgba(229,72,77,.95)','#fff']}[st];
   PLAY.board=label(T[0],{bg:T[1],fg:T[2]}); PLAY.board.scale.set(6.4,1.1,1); PLAY.board.position.set(PGX,5.6,PGZ+11.5); scene.add(PLAY.board); }
 setPlay('wait');
 /* ───────── 자동차 ───────── */
@@ -1383,7 +1383,7 @@ function airResult(done){
   const mg=G.dustMg||[6.2,8.5,11.3][Math.floor(Math.random()*3)]; G.dust=+(mg/AIR_VOL).toFixed(1); const over=G.dust>AIR_LIMIT; let tries=0;   // 저울에서 잰 먼지 무게로 농도를 계산해요
   openMini(`<div class="card"><h3>분석 결과지</h3><div class="paper"><div>접수번호 ${G.receipt} · 굴뚝 배출가스</div><table><tr><td>저울에서 잰 먼지 무게</td><td>${mg.toFixed(1)} mg</td></tr><tr><td>필터로 빨아들인 배출가스</td><td>${AIR_VOL.toFixed(3)} Sm³</td></tr></table><div style="margin:8px 0 2px;color:#3c5960;font-size:14px">${mg.toFixed(1)} mg ÷ ${AIR_VOL.toFixed(3)} Sm³ =</div><div class="big">먼지 ${G.dust} mg/Sm³</div>
     <table><tr><td>이 공장의 배출허용기준</td><td>${AIR_LIMIT} mg/Sm³ 이하</td></tr></table></div><p>기준과 비교해 판정하세요.</p>
-    <div class="opts"><button class="opt" data-o="0">✅ 기준 이내</button><button class="opt" data-o="1">⚠️ 기준 초과</button></div></div>`);
+    <div class="opts"><button class="opt" data-o="0">😊 기준 이내</button><button class="opt" data-o="1">☹️ 기준 초과</button></div></div>`);
   document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('bad')) return;
     if((b.dataset.o==='1')===over){ G.air.judge=tries?6:15; if(!over){ closeMini(); done(); return; }
       openMini(`<div class="card"><h3>기준을 넘었어요</h3><p>이럴 때 연구원은 어떻게 할까요?</p><div class="opts"><button class="opt" data-o="1">📨 관할 기관에 통보</button><button class="opt" data-o="0">🙈 모른 척하기</button></div></div>`);
@@ -1481,7 +1481,7 @@ function playTest(done){
       <div class="paper"><table><tr><td><b>항목</b></td><td><b>측정값</b></td><td><b>기준</b></td></tr>
         <tr><td>pH</td><td>${C.ph.toFixed(1)}</td><td>5.8 ~ 8.6</td></tr><tr><td>탁도</td><td>${C.tur.toFixed(1)}</td><td>4 NTU 이하</td></tr>
         <tr><td>대장균</td><td>${C.coli}</td><td>200 미만</td></tr><tr><td>잔류염소</td><td>${C.cl.toFixed(1)}</td><td>0.4 ~ 4.0</td></tr></table></div>
-      <div class="opts"><button class="opt" data-o="1">✅ 적합</button><button class="opt" data-o="0">⚠️ 부적합</button></div></div>`);
+      <div class="opts"><button class="opt" data-o="1">😊 적합</button><button class="opt" data-o="0">☹️ 부적합</button></div></div>`);
     document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('bad')) return;
       if((b.dataset.o==='1')===C.ok){ G.pl.judge=tries?15:30; closeMini(); done(C.ok); } else { tries++; b.classList.add('bad'); toast('측정값을 기준과 하나씩 다시 비교해 보세요'); } })); }
 }
@@ -1509,7 +1509,7 @@ function remeasure(done){ const C=G.playCase; C.re++; C.cl=C.next; C.coli=C.coli
     const val=shown[0]; C.cl=val;
     openMini(`<div class="card"><h3>${C.re}번째 재측정 · 판정</h3><div class="paper"><table><tr><td><b>항목</b></td><td><b>측정값</b></td><td><b>기준</b></td></tr>
       <tr><td>잔류염소</td><td>${val.toFixed(1)}</td><td>0.4 ~ 4.0</td></tr><tr><td>대장균</td><td>${C.coli}</td><td>200 미만</td></tr><tr><td>pH</td><td>${C.ph.toFixed(1)}</td><td>5.8 ~ 8.6</td></tr><tr><td>탁도</td><td>${C.tur.toFixed(1)}</td><td>4 NTU 이하</td></tr></table></div>
-      <div class="opts"><button class="opt" data-o="1">✅ 적합</button><button class="opt" data-o="0">⚠️ 부적합</button></div></div>`);
+      <div class="opts"><button class="opt" data-o="1">😊 적합</button><button class="opt" data-o="0">☹️ 부적합</button></div></div>`);
     document.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{ if(o.classList.contains('bad')) return;
       if((o.dataset.o==='1')===C.ok){ closeMini(); done(C.ok); } else { o.classList.add('bad'); toast(val>4?'염소가 너무 많아도 부적합이에요':'측정값을 기준과 다시 비교해 보세요'); } })); })); }
 function playReport(){ const s=G.pl, C=G.playCase, total=s.equip+s.sample+s.cl+s.ph+s.judge, stars=total>=85?3:total>=60?2:1;
@@ -2212,7 +2212,7 @@ function focusBioLab(next){ focusUI({hintTop:1,star:'배양 준비'}); const S=x
   hint('어린이집에서 가져온 아이스박스를 눌러 배지를 꺼내요');
   ob.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k;
     if(phase==='calc'){ if(+k!==N*1000/VOL){ sad('다시!'); b.style.opacity=.35; hint(`집락 ${N}개 ÷ 공기 0.02 ㎥. 1 ㎥에는 50배가 들어 있어요`); return; }
-      phase='judge'; sfx('good'); fPop(N*50+' CFU/㎥','good'); $('#fstar').textContent=N*50+' CFU/㎥'; opts([['적합 (800 이하)','ok'],['부적합 (800 초과)','bad']],'#12a594'); hint(`어린이집 총부유세균 기준은 ${LIMIT} CFU/㎥ 이하예요. 판정은?`); return; }
+      phase='judge'; sfx('good'); fPop(N*50+' CFU/㎥','good'); $('#fstar').textContent=N*50+' CFU/㎥'; opts([['😊 적합 (800 이하)','ok'],['☹️ 부적합 (800 초과)','bad']],'#12a594'); hint(`어린이집 총부유세균 기준은 ${LIMIT} CFU/㎥ 이하예요. 판정은?`); return; }
     if(phase==='judge'){ const over=N*50>LIMIT; if((k==='bad')!==over){ sad('다시 볼까요?'); b.style.opacity=.35; hint(`${N*50}과 기준 ${LIMIT}을 비교해요`); return; }
       phase='end'; ob.style.display='none'; hopT=0.4;
       hint(over?`기준 초과! 어린이집에 창문을 자주 열어 환기하고 청소한 뒤 다시 검사하자고 알려요`:`기준 이내! 해님반 공기는 깨끗해요`); xFinish(Math.max(6,15-(G.bioMiss||0)*2-miss*2),grp,next,clean); } };
@@ -2479,10 +2479,10 @@ function focusGC(done,o={}){ const VG=o.list||(G.vegs&&G.vegs.length===3?G.vegs:
     phase='blend'; bl=0; rp=0; pt=0; mash.material.color.setHex(v[1]); mash.scale.y=0.25; chunks.forEach((m,i)=>{ m.visible=true; m.material.color.setHex(v[1]); m.position.set(X(-2.0)+Math.cos(i*1.05)*0.14,0.05+i*0.09,0.5+Math.sin(i*1.05)*0.14); }); vial.visible=false; ob.style.display='none'; go.textContent=o.mixVerb?'꾹 눌러 섞기':'꾹 눌러 갈기'; go.style.display='block'; hint(`${v[0]} 시료를 믹서에 넣었어요. 버튼을 꾹 눌러 곱게 ${o.mixVerb||'갈아요'} (${idx+1}/3)`);
     if(v[2]==='w'){ phase='extract'; pt=0; go.style.display='none'; mash.scale.y=0.001; chunks.forEach(m=>m.visible=false); vial.visible=true; vial.position.set(X(-2.0),-0.3,0.95); hint(`${v[0]}은 물이라 갈지 않고 바로 농약 성분만 뽑아요 (${idx+1}/3)`); } draw(); };
   go.onpointerdown=e=>{ e.preventDefault(); if(phase==='blend') hold=true; }; go.onpointerup=go.onpointerleave=go.onpointercancel=()=>{ hold=false; };
-  ob.innerHTML='<button data-b="0" style="background:#22c55e">적합 (기준 이내)</button><button data-b="1" style="background:#ef4444">부적합 (기준 초과)</button>';
+  ob.innerHTML='<button data-b="0" style="background:#22c55e">😊 적합 (기준 이내)</button><button data-b="1" style="background:#ef4444">☹️ 부적합 (기준 초과)</button>';
   ob.onclick=e=>{ const b=e.target.closest('button'); if(!b||phase!=='judge') return; const say=b.dataset.b==='1';
     if(say!==bad){ miss++; sadT=1.1; sfx('no'); fPop('다시 봐요','warn'); hint(bad?'잘 봐요. 빨간 기준선 위로 솟은 봉우리가 있어요':'잘 봐요. 모든 봉우리가 빨간 기준선 아래에 있어요'); return; }
-    phase='next'; hopT=0.35; ob.style.display='none'; const v=VG[idx]; if(bad) badNames.push(v[0]); sfx(bad?'good':'ok'); fPop(bad?(o.badPop||'부적합! 출하 정지'):'적합!','good'); hint(bad?(o.badHint?o.badHint(v[0]):`${v[0]}에서 기준을 넘는 농약이 나왔어요. 시장에 나가지 못하게 막아요`):(o.okHint?o.okHint(v[0]):`${v[0]}: 기준 이내예요. 안심하고 먹을 수 있어요`)); idx++; $('#fstar').textContent=`검사 ${idx}/3`;
+    phase='next'; hopT=0.35; ob.style.display='none'; const v=VG[idx]; if(bad) badNames.push(v[0]); sfx(bad?'good':'ok'); fPop(bad?'☹️ '+(o.badPop||'부적합! 출하 정지'):'😊 적합!','good'); hint(bad?(o.badHint?o.badHint(v[0]):`${v[0]}에서 기준을 넘는 농약이 나왔어요. 시장에 나가지 못하게 막아요`):(o.okHint?o.okHint(v[0]):`${v[0]}: 기준 이내예요. 안심하고 먹을 수 있어요`)); idx++; $('#fstar').textContent=`검사 ${idx}/3`;
     setTimeout(()=>{ if(!alive) return; if(idx<3){ start(); return; } hint(o.end?o.end(badNames):badNames.length?`검사 끝! 출하를 막은 농산물: ${badNames.join(', ')}`:'검사 끝! 세 가지 모두 안전했어요'); xFinish(Math.max(6,15-((o.miss?o.miss():(G.vegMiss||0))+miss)*2),grp,done,clean); },2300); };
   $('#fclose').onclick=off; start();
   (function loop(now){ if(!alive) return; const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; t+=dt; pt+=dt;
