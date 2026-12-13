@@ -2510,8 +2510,9 @@ function focusVeg(M,next){ focusUI({hintTop:1,star:'수거 0/3'}); const S=xStag
     B(1.15,0.6,0.9,0x9a6b3a,0,0.3,0); B(1.2,0.08,0.95,0x7a5330,0,0.6,0); for(let j=0;j<6;j++){ const m=vegModel(ALL[id][0],PBR); m.position.set(-0.36+(j%3)*0.36,0.78+(j>2?0.06:0),-0.18+Math.floor(j/3)*0.36); const long=ALL[id][0]==='당근'||ALL[id][0]==='가지'; m.rotation.y=long?(j%2?0.45:-0.45)+(j>2?0.2:0):(j*1.7)%6.28; m.scale.setScalar(long?0.85:1.15); g.add(m); }
     const tag=xScreen(g,0.9,0.3,'#ffffff'); tag.position.set(0,0.3,0.46); tag.userData.show(ALL[id][0],'#17323a',64); return {g,x,id}; });
   const note=xScreen(grp,2.0,0.95,'#fff8d6'); note.position.set(0,2.6,-0.4);
-  const wk=fxWorker(grp,{scale:0.5}); wk.body.position.set(sp*0.5,-0.6,-0.9); wk.body.rotation.y=0;   // 연구원은 상자 뒤에 서서 봉투를 들고 있어요
-  const bag=add(0.45,0.55,0.25,0xf4f7f8,sp*0.5+0.42,0.25,-0.75), flys={}; let fly=new THREE.Group(); fly.visible=false; grp.add(fly);
+  const wk=fxWorker(grp,{scale:0.8}); wk.body.position.set(sp*0.5,0.05,-1.15);   // 상자와 농산물에 가리지 않게 키우고 높은 발판 위에 세웠어요
+  wk.body.rotation.y=0;   // 연구원은 상자 뒤에 서서 봉투를 들고 있어요
+  const bag=add(0.45,0.55,0.25,0xf4f7f8,sp*0.5+0.5,1.25,-0.95), flys={}; let fly=new THREE.Group(); fly.visible=false; grp.add(fly);
   let round=0,miss=0,t=0,alive=true,last=performance.now(),sadT=0,hopT=0,fk=1,fx0=0;
   const off=()=>{ alive=false; focusOff(grp); };
   const ask=()=>{ const v=ALL[want[round]]; note.userData.show(v[0],'#17323a',58,'오늘 검사할 농산물','#8a6a00'); hint(`쪽지에 적힌 ${v[0]} 상자를 눌러 시료 봉투에 담아요 (${round+1}/3)`); };
@@ -2521,8 +2522,8 @@ function focusVeg(M,next){ focusUI({hintTop:1,star:'수거 0/3'}); const S=xStag
     if(round<3) setTimeout(()=>{ if(alive) ask(); },600); else { G.vegs=want.map(i=>ALL[i]); G.vegMiss=miss; hint('세 가지를 모두 담았어요. 식지 않게 아이스박스에 넣어 실험실로 가져가요'); sfx('ok'); setTimeout(()=>{ if(alive){ off(); next(); } },2200); } };
   $('#fclose').onclick=off; ask();
   (function loop(now){ if(!alive) return; const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; t+=dt;
-    if(fk<1){ fk=Math.min(1,fk+dt*2.2); fly.position.set(fx0+(bag.position.x-fx0)*fk,0.3+Math.sin(fk*Math.PI)*1.2+0.1*fk,0.3+(-0.75-0.3)*fk); if(fk>=1) fly.visible=false; }
-    sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=-0.6+Math.sin(hopT/0.3*Math.PI)*0.12; wk.who.armR.rotation.x=-0.9; r.render(s,c); requestAnimationFrame(loop); })(last); }
+    if(fk<1){ fk=Math.min(1,fk+dt*2.2); fly.position.set(fx0+(bag.position.x-fx0)*fk,0.3+Math.sin(fk*Math.PI)*1.2+(bag.position.y-0.3)*fk,0.3+(bag.position.z-0.3)*fk); if(fk>=1) fly.visible=false; }
+    sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=0.05+Math.sin(hopT/0.3*Math.PI)*0.12; wk.who.armR.rotation.x=-0.9; r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 농산물검사소 ②: 실험실. 시료를 믹서로 갈아 성분을 뽑고, 분석기가 그린 그래프에서 기준선을 넘은 봉우리가 있는지 판정해요.
 // 골프장 흙 시료: [이름, 색]. 물 시료라면 세 번째에 'w'를 넣으면 갈지 않아요
 const GOLF_GC={mixVerb:'섞어요',list:[['티 흙',0x8a6a48],['페어웨이 흙',0x7a5a3c],['그린 흙',0x5e4630]],miss:()=>G.golfMiss||0,badPop:'기준 초과!',
