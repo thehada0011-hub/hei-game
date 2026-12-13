@@ -2519,32 +2519,62 @@ function xReport(){ const st=G.xStars||0, k=G.xk; G.done[k]=true; let extra='';
 let AC=null;
 function sfx(k){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime, P={ok:[660,1320,.28,'sine'],good:[520,880,.22,'sine'],no:[240,150,.22,'triangle'],pop:[500,900,.08,'sine']}[k], o=AC.createOscillator(), g=AC.createGain();
   o.type=P[3]; o.frequency.setValueAtTime(P[0],t); o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]); g.gain.setValueAtTime(0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+P[2]+0.08); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+P[2]+0.1); }catch(e){} }
-/* ───────── 배경음악: 파일 없이 브라우저가 직접 연주해요 (저작권 걱정 없음) ─────────
-   밝은 마림바 멜로디 + 우쿨렐레 같은 화음 + 부드러운 베이스 + 작은 셰이커, 16마디가 되풀이돼요. */
-const BGM={on:store.get('hei_bgm')!=='off', playing:false, timer:null, next:0, step:0, out:null, noise:null, VOL:0.075};
-{ const C=[60,64,67], Am=[57,60,64], F=[53,57,60], G=[55,59,62], Em=[52,55,59];
-  BGM.chords=[C,Am,F,G, C,Am,F,G, F,G,Em,Am, F,G,C,C];
-  BGM.mel=[[76,0,79,0,81,79,76,0],[72,0,76,0,74,72,69,0],[72,74,76,0,79,0,76,74],[74,0,79,0,74,0,0,0],
-    [76,0,79,0,84,81,79,0],[81,0,79,76,0,72,76,0],[72,0,77,76,74,0,72,0],[74,0,0,0,79,0,0,0],
-    [81,0,81,79,77,0,76,0],[79,0,74,0,71,0,74,0],[76,0,79,0,83,0,79,0],[81,0,0,79,76,0,72,0],
-    [77,0,81,0,84,0,81,0],[83,0,79,0,74,0,79,0],[84,0,79,0,76,0,72,0],[72,0,0,0,0,0,0,0]]; }
-const mHz=m=>440*Math.pow(2,(m-69)/12), EIGHTH=60/104/2;
-function bgmTone(t,hz,dur,vol,type,partial){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=hz;
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(BGM.out); o.start(t); o.stop(t+dur+0.05);
-  if(partial){ const o2=AC.createOscillator(), g2=AC.createGain(); o2.type='sine'; o2.frequency.value=hz*4; g2.gain.setValueAtTime(vol*0.25,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.08); o2.connect(g2); g2.connect(BGM.out); o2.start(t); o2.stop(t+0.12); } }
-function bgmShake(t,vol){ const n=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); n.buffer=BGM.noise; f.type='highpass'; f.frequency.value=6000;
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05); n.connect(f); f.connect(g); g.connect(BGM.out); n.start(t); n.stop(t+0.06); }
-function bgmTick(){ if(!BGM.playing||!AC) return; while(BGM.next<AC.currentTime+0.35){ const t=BGM.next, i=BGM.step%128, bar=i>>3, e=i&7, ch=BGM.chords[bar], m=BGM.mel[bar][e];
-    if(e===0||e===4) bgmTone(t,mHz(ch[0]-12),EIGHTH*3.2,0.5,'triangle');   // 베이스
-    if(e===2||e===6) ch.forEach((n,k)=>bgmTone(t+k*0.012,mHz(n),EIGHTH*1.6,0.13,'triangle'));   // 화음(살짝 긁듯이)
-    if(m) bgmTone(t,mHz(m),EIGHTH*2.4,0.32,'sine',true);   // 멜로디(마림바)
-    bgmShake(t,e%2?0.05:0.09);
-    BGM.next+=EIGHTH; BGM.step++; } }
+/* ───────── 배경음악: 파일 없이 브라우저가 직접 연주해요 (저작권 걱정 없음) ───────── */
+const SONGS={
+ // 1. 산책: 느긋하고 따뜻한 전자피아노
+ walk:{name:'산책',bpm:88,gain:1,
+  ch:{F:[[57,60,65],41],C:[[55,60,64],48],Dm:[[57,62,65],50],Bb:[[58,62,65],46]},
+  prog:['F','C','Dm','Bb','F','C','Bb','C','Dm','Bb','F','C','Bb','C','F','F'],
+  mel:[[69,0,0,72,0,0,74,72],[72,0,0,0,67,0,69,0],[69,0,0,74,0,0,72,69],[65,0,0,0,0,0,0,0],[69,0,72,0,77,0,76,74],[72,0,0,0,74,72,67,0],[70,0,69,0,67,0,65,0],[67,0,0,0,0,0,0,0],
+       [74,0,0,72,74,0,77,0],[74,0,72,0,70,0,0,0],[72,0,69,0,72,0,77,0],[76,0,0,0,74,0,72,0],[74,0,0,72,70,0,69,0],[67,0,69,0,72,0,74,0],[77,0,0,76,72,0,69,0],[65,0,0,0,0,0,0,0]],
+  play(I,t,e,c,m,len,L){ if(e===0||e===4) I.bass(t,c[1],len*3.5,0.42); if(e===0) I.ep(t,c[0],len*7,0.11); if(e===3||e===5||e===7) I.ep(t,[c[0][(e>>1)%3]+12],len*1.5,0.05);
+    if(m) I.ep(t,[m],len*L,0.2); if(e===2||e===6) I.hat(t,0.02); } },
+ // 2. 탐험: 통통 튀는 피치카토와 가벼운 드럼
+ explore:{name:'탐험',bpm:112,gain:1.6,
+  ch:{G:[[55,59,62],43],Em:[[55,59,64],40],C:[[55,60,64],48],D:[[54,57,62],50],Bm:[[54,59,62],47]},
+  prog:['G','Em','C','D','G','Em','C','D','C','D','Bm','Em','C','D','G','G'],
+  mel:[[71,0,74,0,79,0,74,0],[76,0,74,0,71,0,67,0],[69,0,71,0,72,0,76,0],[74,0,0,0,0,0,69,71],[71,0,74,0,79,0,81,0],[79,0,76,0,74,0,71,0],[72,0,76,0,74,72,69,0],[74,0,0,0,0,0,0,0],
+       [76,0,76,0,79,0,76,0],[74,0,74,0,78,0,74,0],[74,0,71,0,74,0,78,0],[79,0,0,0,76,0,0,0],[76,0,79,0,84,0,79,0],[78,0,74,0,81,0,78,0],[79,0,74,0,71,0,74,0],[79,0,0,0,0,0,0,0]],
+  play(I,t,e,c,m,len,L){ if(e===0||e===4) I.kick(t,0.5); if(e===2||e===6) I.snare(t,0.12); I.hat(t,e%2?0.025:0.04);
+    if(e===0||e===3||e===4||e===6) I.bass(t,e===3?c[1]+7:c[1],len*0.9,0.38); if(e===2||e===6) I.pluck(t,c[0],len*0.8,0.06);
+    if(m) I.pluck(t,[m],Math.min(len*L,len*1.6),0.17); } },
+ // 3. 실험실: 오르골 소리와 포근한 바탕음
+ lab:{name:'실험실',bpm:92,gain:1.3,
+  ch:{C:[[60,64,67,71],48],Am:[[57,60,64,67],45],F:[[53,57,60,64],41],G:[[55,59,62,67],43],Em:[[52,55,59,64],40]},
+  prog:['C','Am','F','G','C','Am','F','G','F','G','Em','Am','F','G','C','C'],
+  mel:[[76,0,0,0,79,0,0,0],[76,0,0,0,72,0,0,0],[72,0,0,0,74,0,76,0],[74,0,0,0,0,0,0,0],[79,0,0,0,84,0,0,0],[81,0,0,0,79,0,0,0],[77,0,0,0,76,0,72,0],[74,0,0,0,0,0,0,0],
+       [72,0,0,0,77,0,0,0],[79,0,0,0,74,0,0,0],[76,0,0,0,79,0,0,0],[81,0,0,0,0,0,0,0],[81,0,0,0,79,0,77,0],[79,0,0,0,74,0,0,0],[72,0,0,0,76,0,79,0],[84,0,0,0,0,0,0,0]],
+  play(I,t,e,c,m,len,L){ if(e===0){ I.pad(t,c[0],len*8,0.05); I.bass(t,c[1],len*7,0.3); }
+    I.bell(t,c[0][[0,1,2,3,2,1,0,1][e]]+12,0.05); if(m) I.ep(t,[m],len*L,0.16); } } };
+const BGM={on:store.get('hei_bgm')!=='off', song:store.get('hei_song')||'walk', playing:false, timer:null, next:0, step:0, out:null, noise:null, VOL:0.6};
+const mHz=m=>440*Math.pow(2,(m-69)/12);
+function bgmGraph(ctx,dest){   // 소리 길: 악기 → (부드럽게 깎기) → 메아리 조금 → 스피커
+  const out=ctx.createGain(), lp=ctx.createBiquadFilter(), dl=ctx.createDelay(1), fb=ctx.createGain(), wet=ctx.createGain(), dlp=ctx.createBiquadFilter();
+  lp.type='lowpass'; lp.frequency.value=6500; dl.delayTime.value=0.3; fb.gain.value=0.28; wet.gain.value=0.22; dlp.type='lowpass'; dlp.frequency.value=2200;
+  const bus=ctx.createGain(); bus.connect(lp); lp.connect(out); lp.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(wet); wet.connect(out); out.connect(dest);
+  const b=ctx.createBuffer(1,ctx.sampleRate*0.2,ctx.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return {bus,out,noise:b}; }
+function bgmInst(ctx,G){ const env=(g,t,a,v,dur)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(a+0.02,dur)); };
+  const osc=(type,hz,t,dur,dst,det=0)=>{ const o=ctx.createOscillator(); o.type=type; o.frequency.value=hz; o.detune.value=det; o.connect(dst); o.start(t); o.stop(t+dur+0.1); return o; };
+  const noise=(t,dur,f,type,v)=>{ const n=ctx.createBufferSource(), fl=ctx.createBiquadFilter(), g=ctx.createGain(); n.buffer=G.noise; fl.type=type; fl.frequency.value=f; env(g,t,0.002,v,dur); n.connect(fl); fl.connect(g); g.connect(G.bus); n.start(t); n.stop(t+dur+0.05); };
+  return {
+   ep(t,notes,dur,v){ for(const n of notes){ const g=ctx.createGain(); env(g,t,0.015,v/notes.length*1.6,dur+0.3); g.connect(G.bus); const hz=mHz(n); osc('sine',hz,t,dur+0.3,g); const g2=ctx.createGain(); env(g2,t,0.005,v*0.35/notes.length*1.6,0.25); g2.connect(G.bus); osc('triangle',hz*2,t,0.3,g2,4); } },
+   pluck(t,notes,dur,v){ for(const n of notes){ const g=ctx.createGain(), f=ctx.createBiquadFilter(); f.type='lowpass'; f.Q.value=2; f.frequency.setValueAtTime(3200,t); f.frequency.exponentialRampToValueAtTime(500,t+dur); env(g,t,0.004,v/Math.sqrt(notes.length),dur); f.connect(g); g.connect(G.bus); osc('sawtooth',mHz(n),t,dur,f); } },
+   bell(t,n,v){ const hz=mHz(n); [[1,1,1.2],[2.76,0.35,0.5],[5.4,0.15,0.25]].forEach(([r,a,d])=>{ const g=ctx.createGain(); env(g,t,0.003,v*a,d); g.connect(G.bus); osc('sine',hz*r,t,d,g); }); },
+   pad(t,notes,dur,v){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1200; f.connect(G.bus); for(const n of notes){ const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v/notes.length*2,t+dur*0.3); g.gain.linearRampToValueAtTime(0.0001,t+dur); g.connect(f); osc('sawtooth',mHz(n),t,dur,g,-7); osc('sawtooth',mHz(n),t,dur,g,7); } },
+   bass(t,n,dur,v){ const g=ctx.createGain(); env(g,t,0.01,v,dur); g.connect(G.bus); osc('sine',mHz(n),t,dur,g); const g2=ctx.createGain(); env(g2,t,0.005,v*0.25,dur*0.6); g2.connect(G.bus); osc('triangle',mHz(n)*2,t,dur,g2); },
+   kick(t,v){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(45,t+0.12); env(g,t,0.002,v,0.18); o.connect(g); g.connect(G.bus); o.start(t); o.stop(t+0.25); },
+   snare(t,v){ noise(t,0.12,1800,'bandpass',v); },
+   hat(t,v){ noise(t,0.04,8000,'highpass',v); } }; }
+function bgmSchedule(I,song,t,step){ const len=60/song.bpm/2, i=step%128, bar=i>>3, e=i&7, c=song.ch[song.prog[bar]], row=song.mel[bar], m=row[e];
+  let L=1; if(m){ let k=e+1; while(k<8&&!row[k]) k++; L=k-e; }   // 음 길이: 다음 음이 나올 때까지
+  song.play(I,t,e,c,m,len,L); return len; }
+function bgmTick(){ if(!BGM.playing||!AC) return; const song=SONGS[BGM.song]||SONGS.walk; while(BGM.next<AC.currentTime+0.35){ BGM.next+=bgmSchedule(BGM.I,song,BGM.next,BGM.step++); } }
 function bgmStart(){ if(!BGM.on||BGM.playing) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
-  if(!BGM.out){ BGM.out=AC.createGain(); BGM.out.connect(AC.destination); const b=AC.createBuffer(1,AC.sampleRate*0.1,AC.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; BGM.noise=b; }
-  BGM.out.gain.cancelScheduledValues(AC.currentTime); BGM.out.gain.setValueAtTime(0.0001,AC.currentTime); BGM.out.gain.exponentialRampToValueAtTime(BGM.VOL,AC.currentTime+1.5);
+  if(!BGM.G){ BGM.G=bgmGraph(AC,AC.destination); BGM.I=bgmInst(AC,BGM.G); }
+  const v=BGM.VOL*((SONGS[BGM.song]||SONGS.walk).gain)*0.13, o=BGM.G.out.gain; o.cancelScheduledValues(AC.currentTime); o.setValueAtTime(0.0001,AC.currentTime); o.exponentialRampToValueAtTime(v,AC.currentTime+1.5);
   BGM.playing=true; BGM.next=AC.currentTime+0.1; BGM.timer=setInterval(bgmTick,100); bgmTick(); }catch(e){} }
-function bgmStop(){ if(!BGM.playing) return; BGM.playing=false; clearInterval(BGM.timer); try{ BGM.out.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); }catch(e){} }
+function bgmStop(){ if(!BGM.playing) return; BGM.playing=false; clearInterval(BGM.timer); try{ BGM.G.out.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); }catch(e){} }
 function bgmBtn(){ const b=$('#pMusic'); if(b){ b.textContent=BGM.on?'♪ 음악 끄기':'♪ 음악 켜기'; b.classList.toggle('off',!BGM.on); } }
 $('#pMusic').addEventListener('click',()=>{ BGM.on=!BGM.on; store.set('hei_bgm',BGM.on?'on':'off'); BGM.on?bgmStart():bgmStop(); bgmBtn(); }); bgmBtn();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) bgmStop(); else if($('#hud').style.display==='block') bgmStart(); });   // 다른 탭으로 가면 잠깐 멈춰요
