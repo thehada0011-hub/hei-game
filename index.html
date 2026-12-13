@@ -65,6 +65,9 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #pill{position:absolute;top:calc(64px + env(safe-area-inset-top));right:10px;pointer-events:auto;display:flex;align-items:center;gap:6px}
 #pill button{height:40px;padding:0 15px;border-radius:999px;color:#fff;background:rgba(23,50,58,.86);border:1.5px solid rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(0,40,50,.25);font-weight:800;font-size:15px;letter-spacing:.01em;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #pill #pMap{background:var(--teal);border-color:rgba(255,255,255,.5)}
+#pill{flex-wrap:wrap;justify-content:flex-end;max-width:240px}
+#pill #pMusic{background:rgba(255,253,247,.92);color:var(--ink);border-color:rgba(23,50,58,.18);font-size:14px}
+#pill #pMusic.off{color:#7a8a8e}
 #pill button:active{transform:translateY(2px);filter:brightness(.92)}
 @media (max-width:380px){#pill button{height:36px;padding:0 11px;font-size:13.5px}}
 #introScr{position:absolute;inset:0;z-index:70;background:rgba(8,24,28,.55);display:flex;align-items:center;justify-content:center;padding:18px}
@@ -267,7 +270,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 <div id="hud">
   <div id="quest"><span class="no" id="qno">임무</span><span id="qtx"></span></div>
   <div id="chips"></div>
-  <div id="pill"><button id="pExit">나가기</button><button id="pMap">우리동네지도</button></div>
+  <div id="pill"><button id="pExit">나가기</button><button id="pMap">우리동네지도</button><button id="pMusic">♪ 음악 끄기</button></div>
   <div id="timer"><span id="ttx"></span><button id="tskip">⏩ 빨리 감기</button></div>
   <div id="joy"><div id="knob"></div></div>
   <button id="wave" aria-label="인사하기">👋</button>
@@ -1996,7 +1999,7 @@ $('#enter').addEventListener('click',()=>{ const v=nm.value.trim().slice(0,6);
   if(BAD_WORDS.some(w=>v.toLowerCase().includes(w))){ $('#err').textContent='다른 이름을 적어 주세요.'; return; }
   G.name=v||'새내기'; store.set('hei_name',v); setNameTag(G.name); nm.blur();
   $('#start').style.display='none'; $('#hud').style.display='block'; setStep(0); G.lock=true;
-  showIntro(()=>{ G.lock=false; say([['안내',`${G.name} 연구원, 첫 출근을 환영해요! 왼쪽 아래 조이스틱으로 걷고, 화면을 좌우로 밀면 둘러볼 수 있어요.`]]); });
+  bgmStart(); showIntro(()=>{ G.lock=false; say([['안내',`${G.name} 연구원, 첫 출근을 환영해요! 왼쪽 아래 조이스틱으로 걷고, 화면을 좌우로 밀면 둘러볼 수 있어요.`]]); });
 });
 function showIntro(done){ const el=document.createElement('div'); el.id='introScr';   // 출근 첫 화면: 미션지
   el.innerHTML=`<div class="sheet" role="dialog" aria-label="오늘의 미션"><div class="stamp">첫 출근</div><div class="tag">MISSION</div>
@@ -2516,6 +2519,35 @@ function xReport(){ const st=G.xStars||0, k=G.xk; G.done[k]=true; let extra='';
 let AC=null;
 function sfx(k){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime, P={ok:[660,1320,.28,'sine'],good:[520,880,.22,'sine'],no:[240,150,.22,'triangle'],pop:[500,900,.08,'sine']}[k], o=AC.createOscillator(), g=AC.createGain();
   o.type=P[3]; o.frequency.setValueAtTime(P[0],t); o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]); g.gain.setValueAtTime(0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+P[2]+0.08); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+P[2]+0.1); }catch(e){} }
+/* ───────── 배경음악: 파일 없이 브라우저가 직접 연주해요 (저작권 걱정 없음) ─────────
+   밝은 마림바 멜로디 + 우쿨렐레 같은 화음 + 부드러운 베이스 + 작은 셰이커, 16마디가 되풀이돼요. */
+const BGM={on:store.get('hei_bgm')!=='off', playing:false, timer:null, next:0, step:0, out:null, noise:null, VOL:0.075};
+{ const C=[60,64,67], Am=[57,60,64], F=[53,57,60], G=[55,59,62], Em=[52,55,59];
+  BGM.chords=[C,Am,F,G, C,Am,F,G, F,G,Em,Am, F,G,C,C];
+  BGM.mel=[[76,0,79,0,81,79,76,0],[72,0,76,0,74,72,69,0],[72,74,76,0,79,0,76,74],[74,0,79,0,74,0,0,0],
+    [76,0,79,0,84,81,79,0],[81,0,79,76,0,72,76,0],[72,0,77,76,74,0,72,0],[74,0,0,0,79,0,0,0],
+    [81,0,81,79,77,0,76,0],[79,0,74,0,71,0,74,0],[76,0,79,0,83,0,79,0],[81,0,0,79,76,0,72,0],
+    [77,0,81,0,84,0,81,0],[83,0,79,0,74,0,79,0],[84,0,79,0,76,0,72,0],[72,0,0,0,0,0,0,0]]; }
+const mHz=m=>440*Math.pow(2,(m-69)/12), EIGHTH=60/104/2;
+function bgmTone(t,hz,dur,vol,type,partial){ const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=hz;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(BGM.out); o.start(t); o.stop(t+dur+0.05);
+  if(partial){ const o2=AC.createOscillator(), g2=AC.createGain(); o2.type='sine'; o2.frequency.value=hz*4; g2.gain.setValueAtTime(vol*0.25,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.08); o2.connect(g2); g2.connect(BGM.out); o2.start(t); o2.stop(t+0.12); } }
+function bgmShake(t,vol){ const n=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); n.buffer=BGM.noise; f.type='highpass'; f.frequency.value=6000;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.05); n.connect(f); f.connect(g); g.connect(BGM.out); n.start(t); n.stop(t+0.06); }
+function bgmTick(){ if(!BGM.playing||!AC) return; while(BGM.next<AC.currentTime+0.35){ const t=BGM.next, i=BGM.step%128, bar=i>>3, e=i&7, ch=BGM.chords[bar], m=BGM.mel[bar][e];
+    if(e===0||e===4) bgmTone(t,mHz(ch[0]-12),EIGHTH*3.2,0.5,'triangle');   // 베이스
+    if(e===2||e===6) ch.forEach((n,k)=>bgmTone(t+k*0.012,mHz(n),EIGHTH*1.6,0.13,'triangle'));   // 화음(살짝 긁듯이)
+    if(m) bgmTone(t,mHz(m),EIGHTH*2.4,0.32,'sine',true);   // 멜로디(마림바)
+    bgmShake(t,e%2?0.05:0.09);
+    BGM.next+=EIGHTH; BGM.step++; } }
+function bgmStart(){ if(!BGM.on||BGM.playing) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  if(!BGM.out){ BGM.out=AC.createGain(); BGM.out.connect(AC.destination); const b=AC.createBuffer(1,AC.sampleRate*0.1,AC.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; BGM.noise=b; }
+  BGM.out.gain.cancelScheduledValues(AC.currentTime); BGM.out.gain.setValueAtTime(0.0001,AC.currentTime); BGM.out.gain.exponentialRampToValueAtTime(BGM.VOL,AC.currentTime+1.5);
+  BGM.playing=true; BGM.next=AC.currentTime+0.1; BGM.timer=setInterval(bgmTick,100); bgmTick(); }catch(e){} }
+function bgmStop(){ if(!BGM.playing) return; BGM.playing=false; clearInterval(BGM.timer); try{ BGM.out.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); }catch(e){} }
+function bgmBtn(){ const b=$('#pMusic'); if(b){ b.textContent=BGM.on?'♪ 음악 끄기':'♪ 음악 켜기'; b.classList.toggle('off',!BGM.on); } }
+$('#pMusic').addEventListener('click',()=>{ BGM.on=!BGM.on; store.set('hei_bgm',BGM.on?'on':'off'); BGM.on?bgmStart():bgmStop(); bgmBtn(); }); bgmBtn();
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) bgmStop(); else if($('#hud').style.display==='block') bgmStart(); });   // 다른 탭으로 가면 잠깐 멈춰요
 // 초점 화면 켜고 끄기, 칭찬 글씨, 색종이 (세 게임이 같이 써요)
 function focusUI(o){ $('#mini').style.display='none'; $('#mini').innerHTML='';   // 앞 단계의 화면(카드)이 남아 있으면 먼저 닫아요
   $('#fhint').style.cssText=o.hintTop?'top:calc(64px + env(safe-area-inset-top));bottom:auto':'';   // 분수 구멍을 가리지 않게 안내 글 위치를 바꿔요
