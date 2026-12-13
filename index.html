@@ -1829,7 +1829,7 @@ function frame(now){
   if(keys.KeyW||keys.ArrowUp) f=1; if(keys.KeyS||keys.ArrowDown) f=-1; if(keys.KeyD||keys.ArrowRight) r=1; if(keys.KeyA||keys.ArrowLeft) r=-1;
   const mx=-Math.sin(G.yaw)*f+Math.cos(G.yaw)*r, mz=-Math.cos(G.yaw)*f-Math.sin(G.yaw)*r, mag=Math.min(1,Math.hypot(mx,mz));
   const ent=G.driving?drv:player.g, rad=G.driving?1.7:0.5; let moving=false;
-  if(mag>0.1&&!G.lock&&!G.ride){ moving=true; G.sit=null; if(G.swing) swingOff(); const sp=(G.driving?11:7.8)*mag, h=Math.hypot(mx,mz), dx=mx/h*sp*dt, dz=mz/h*sp*dt;
+  if(mag>0.1&&!G.lock&&!G.ride){ moving=true; G.sit=null; if(G.swing) swingOff(); const sp=(G.driving?13:7.8)*mag, h=Math.hypot(mx,mz), dx=mx/h*sp*dt, dz=mz/h*sp*dt;
     const stop=(x,z)=>G.driving?blocked(x,z,rad):pBlocked(x,z,ent.position.x,ent.position.z);
     if(!stop(ent.position.x+dx,ent.position.z)) ent.position.x+=dx;
     if(!stop(ent.position.x,ent.position.z+dz)) ent.position.z+=dz;
