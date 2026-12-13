@@ -2521,6 +2521,18 @@ function sfx(k){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext
   o.type=P[3]; o.frequency.setValueAtTime(P[0],t); o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]); g.gain.setValueAtTime(0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+P[2]+0.08); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+P[2]+0.1); }catch(e){} }
 /* ───────── 배경음악: 파일 없이 브라우저가 직접 연주해요 (저작권 걱정 없음) ───────── */
 const SONGS={
+ // 0. 출근길: 처음 곡(마림바)을 다듬은 버전. 7화음, 부드러운 드럼, 둥근 베이스
+ bright:{name:'출근길',bpm:104,gain:1.5,
+  ch:{C:[[60,64,67,71],48],Am:[[57,60,64,67],45],F:[[53,57,60,64],41],G:[[55,59,62,65],43],Em:[[52,55,59,62],40]},
+  prog:['C','Am','F','G','C','Am','F','G','F','G','Em','Am','F','G','C','C'],
+  mel:[[76,0,79,0,81,79,76,0],[72,0,76,0,74,72,69,0],[72,74,76,0,79,0,76,74],[74,0,79,0,74,0,0,0],[76,0,79,0,84,81,79,0],[81,0,79,76,0,72,76,0],[72,0,77,76,74,0,72,0],[74,0,0,0,79,0,0,0],
+       [81,0,81,79,77,0,76,0],[79,0,74,0,71,0,74,0],[76,0,79,0,83,0,79,0],[81,0,0,79,76,0,72,0],[77,0,81,0,84,0,81,0],[83,0,79,0,74,0,79,0],[84,0,79,0,76,0,72,0],[72,0,0,0,0,0,0,0]],
+  play(I,t,e,c,m,len,L,bar){ const h=()=>(Math.random()-0.5)*0.008, vel=()=>0.88+Math.random()*0.24, B=bar>=8;
+    if(e===0||e===4) I.kick(t,0.28); if(e===2||e===6) I.snap(t+h(),0.05*vel()); I.shaker(t+h(),(e%2?0.03:0.016)*vel());
+    if(e===0) I.bass(t,c[1],len*2.8,0.4); if(e===3) I.bass(t,c[1],len*0.8,0.3); if(e===4) I.bass(t,c[1],len*1.8,0.34); if(e===7) I.bass(t,c[1]+7,len*0.8,0.26);
+    if(e===2||e===6) I.ep(t+h(),c[0],len*1.3,0.07*vel());
+    if(B&&e===0) I.pad(t,c[0].map(n=>n+12),len*8,0.022);
+    if(m){ I.marimba(t+h(),m,0.22*vel()); if(B) I.bell(t,m+12,0.025); } } },
  // 1. 산책: 느긋하고 따뜻한 전자피아노
  walk:{name:'산책',bpm:88,gain:1,
   ch:{F:[[57,60,65],41],C:[[55,60,64],48],Dm:[[57,62,65],50],Bb:[[58,62,65],46]},
@@ -2546,7 +2558,7 @@ const SONGS={
        [72,0,0,0,77,0,0,0],[79,0,0,0,74,0,0,0],[76,0,0,0,79,0,0,0],[81,0,0,0,0,0,0,0],[81,0,0,0,79,0,77,0],[79,0,0,0,74,0,0,0],[72,0,0,0,76,0,79,0],[84,0,0,0,0,0,0,0]],
   play(I,t,e,c,m,len,L){ if(e===0){ I.pad(t,c[0],len*8,0.05); I.bass(t,c[1],len*7,0.3); }
     I.bell(t,c[0][[0,1,2,3,2,1,0,1][e]]+12,0.05); if(m) I.ep(t,[m],len*L,0.16); } } };
-const BGM={on:store.get('hei_bgm')!=='off', song:store.get('hei_song')||'walk', playing:false, timer:null, next:0, step:0, out:null, noise:null, VOL:0.6};
+const BGM={on:store.get('hei_bgm')!=='off', song:store.get('hei_song')||'bright', playing:false, timer:null, next:0, step:0, out:null, noise:null, VOL:0.6};
 const mHz=m=>440*Math.pow(2,(m-69)/12);
 function bgmGraph(ctx,dest){   // 소리 길: 악기 → (부드럽게 깎기) → 메아리 조금 → 스피커
   const out=ctx.createGain(), lp=ctx.createBiquadFilter(), dl=ctx.createDelay(1), fb=ctx.createGain(), wet=ctx.createGain(), dlp=ctx.createBiquadFilter();
@@ -2564,11 +2576,14 @@ function bgmInst(ctx,G){ const env=(g,t,a,v,dur)=>{ g.gain.setValueAtTime(0.0001
    pad(t,notes,dur,v){ const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1200; f.connect(G.bus); for(const n of notes){ const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v/notes.length*2,t+dur*0.3); g.gain.linearRampToValueAtTime(0.0001,t+dur); g.connect(f); osc('sawtooth',mHz(n),t,dur,g,-7); osc('sawtooth',mHz(n),t,dur,g,7); } },
    bass(t,n,dur,v){ const g=ctx.createGain(); env(g,t,0.01,v,dur); g.connect(G.bus); osc('sine',mHz(n),t,dur,g); const g2=ctx.createGain(); env(g2,t,0.005,v*0.25,dur*0.6); g2.connect(G.bus); osc('triangle',mHz(n)*2,t,dur,g2); },
    kick(t,v){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(45,t+0.12); env(g,t,0.002,v,0.18); o.connect(g); g.connect(G.bus); o.start(t); o.stop(t+0.25); },
+   marimba(t,n,v){ const hz=mHz(n); [[1,1,0.003,0.55],[3.93,0.3,0.002,0.09],[9.2,0.06,0.001,0.03]].forEach(([r,a,at,d])=>{ const g=ctx.createGain(); env(g,t,at,v*a,d); g.connect(G.bus); osc('sine',hz*r,t,d,g); }); noise(t,0.012,2500,'lowpass',v*0.12); },
+   snap(t,v){ noise(t,0.07,2600,'bandpass',v); noise(t+0.008,0.05,1400,'bandpass',v*0.5); },
+   shaker(t,v){ noise(t,0.06,7000,'bandpass',v); },
    snare(t,v){ noise(t,0.12,1800,'bandpass',v); },
    hat(t,v){ noise(t,0.04,8000,'highpass',v); } }; }
 function bgmSchedule(I,song,t,step){ const len=60/song.bpm/2, i=step%128, bar=i>>3, e=i&7, c=song.ch[song.prog[bar]], row=song.mel[bar], m=row[e];
   let L=1; if(m){ let k=e+1; while(k<8&&!row[k]) k++; L=k-e; }   // 음 길이: 다음 음이 나올 때까지
-  song.play(I,t,e,c,m,len,L); return len; }
+  song.play(I,t,e,c,m,len,L,bar); return len; }
 function bgmTick(){ if(!BGM.playing||!AC) return; const song=SONGS[BGM.song]||SONGS.walk; while(BGM.next<AC.currentTime+0.35){ BGM.next+=bgmSchedule(BGM.I,song,BGM.next,BGM.step++); } }
 function bgmStart(){ if(!BGM.on||BGM.playing) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
   if(!BGM.G){ BGM.G=bgmGraph(AC,AC.destination); BGM.I=bgmInst(AC,BGM.G); }
