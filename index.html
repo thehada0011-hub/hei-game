@@ -6,7 +6,7 @@
 <title>나는야 우리동네 새내기 연구원</title>
 <style>
 html,body{word-break:keep-all;overflow-wrap:break-word}
-p,h2,h3,.txt,#fhint,#toast,#quest{text-wrap:pretty}
+
 :root{--teal:#12a594;--teal-d:#0b7d70;--ink:#17323a;--paper:#fffdf7;--warn:#e5484d;--sun:#ffc53d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;background:#bfe6f5;touch-action:none;
@@ -59,21 +59,21 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
   border-radius:16px;padding:10px 14px;box-shadow:0 4px 14px rgba(0,40,50,.18);font-weight:700;font-size:15px;line-height:1.35;
   display:flex;gap:10px;align-items:center}
 #quest .no{flex:none;background:var(--teal);color:#fff;border-radius:10px;padding:3px 8px;font-size:12px}
-#chips{position:absolute;top:calc(64px + env(safe-area-inset-top));left:10px;display:flex;gap:6px}
+#chips{position:absolute;top:calc(var(--qb,calc(64px + env(safe-area-inset-top))) + 48px);flex-wrap:wrap;right:10px;left:10px;display:flex;gap:6px}
 .chip{background:rgba(255,253,247,.9);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:700;opacity:.45;filter:grayscale(1)}
 .chip.on{opacity:1;filter:none;background:#e3fbf5}
-#goHome{position:absolute;top:calc(64px + env(safe-area-inset-top));left:10px;display:none;height:40px;padding:0 14px;border-radius:999px;background:#ffc53d;color:#3b2a00;border:1.5px solid rgba(255,255,255,.6);font-weight:800;font-size:14.5px;box-shadow:0 4px 0 #c99400,0 6px 14px rgba(0,40,50,.25);white-space:nowrap;animation:sfade .3s ease-out both}
-#goHome.low{top:calc(106px + env(safe-area-inset-top))}
+#goHome{position:absolute;top:calc(var(--qb,calc(64px + env(safe-area-inset-top))) + 48px);left:10px;display:none;height:40px;padding:0 14px;border-radius:999px;background:#ffc53d;color:#3b2a00;border:1.5px solid rgba(255,255,255,.6);font-weight:800;font-size:14.5px;box-shadow:0 4px 0 #c99400,0 6px 14px rgba(0,40,50,.25);white-space:nowrap;animation:sfade .3s ease-out both}
+#goHome.low{top:calc(var(--qb,calc(64px + env(safe-area-inset-top))) + 88px)}
 #goHome:active{transform:translateY(3px);box-shadow:0 1px 0 #c99400}
 @media (max-width:380px){#goHome{font-size:13px;padding:0 10px;height:36px}}
-#pill{position:absolute;top:calc(64px + env(safe-area-inset-top));right:10px;pointer-events:auto;display:flex;align-items:center;gap:6px}
+#pill{position:absolute;top:var(--qb,calc(64px + env(safe-area-inset-top)));right:10px;pointer-events:auto;display:flex;align-items:center;gap:6px}
 #pill button{height:40px;padding:0 15px;border-radius:999px;color:#fff;background:rgba(23,50,58,.86);border:1.5px solid rgba(255,255,255,.35);box-shadow:0 4px 12px rgba(0,40,50,.25);font-weight:800;font-size:15px;letter-spacing:.01em;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #pill #pMap{background:var(--teal);border-color:rgba(255,255,255,.5)}
-#pill{flex-wrap:wrap;justify-content:flex-end;max-width:240px}
+#pill{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
 #pill #pMusic{background:rgba(255,253,247,.92);color:var(--ink);border-color:rgba(23,50,58,.18);font-size:14px}
 #pill #pMusic.off{color:#7a8a8e}
 #pill button:active{transform:translateY(2px);filter:brightness(.92)}
-@media (max-width:380px){#pill button{height:36px;padding:0 11px;font-size:13.5px}}
+@media (max-width:380px){#pill button{height:36px;padding:0 10px;font-size:13.5px}}
 #introScr{position:absolute;inset:0;z-index:70;background:rgba(8,24,28,.55);display:flex;align-items:center;justify-content:center;padding:18px}
 #introScr .sheet{position:relative;width:min(92vw,420px);max-height:90vh;overflow:auto;background:#fffdf4;border-radius:18px;padding:26px 22px 20px;box-shadow:0 16px 44px rgba(0,0,0,.4);color:var(--ink);text-align:center;animation:sfade .35s ease-out both;
   background-image:repeating-linear-gradient(transparent 0 33px,rgba(18,165,148,.13) 33px 34px);border:3px solid #e9dfc4}
@@ -97,7 +97,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #mapScr .goal{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #ffd166;animation:mePulse 1.6s infinite}
 #mapScr .mfoot{color:#cfe3e0;font-size:13px;padding:10px 6px 2px;display:flex;gap:14px;flex-wrap:wrap}
 #mapScr .mfoot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-#timer{position:absolute;top:calc(114px + env(safe-area-inset-top));right:10px;background:#17323a;color:#fff;border-radius:14px;
+#timer{position:absolute;top:calc(var(--qb,calc(64px + env(safe-area-inset-top))) + 48px);right:10px;background:#17323a;color:#fff;border-radius:14px;
   padding:8px 10px 8px 14px;font-weight:700;font-size:14px;display:none;align-items:center;gap:10px}
 #timer button{background:var(--sun);color:#3b2a00;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
 #joy{position:absolute;left:22px;bottom:calc(30px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;
@@ -1138,6 +1138,8 @@ function brkSent(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_T
     t.replaceWith(f); } }
 { const mo=new MutationObserver(ms=>{ const seen=new Set(); for(const m of ms){ const el=m.target.nodeType===1?m.target:m.target.parentElement; if(el&&!seen.has(el)){ seen.add(el); brkSent(el); } } });
   for(const id of ['#dtxt','#fhint','#toast','#mini','#qtx']){ const el=$(id); if(el){ brkSent(el); mo.observe(el,{childList:true,subtree:true,characterData:true}); } } }
+// 임무 안내문이 길어져도 오른쪽 위 버튼·도장·바로가기 버튼이 그 아래로 내려가서 글을 가리지 않게 해요
+{ const q=$('#quest'), h=$('#hud'); if(q&&h&&window.ResizeObserver) new ResizeObserver(()=>{ if(q.offsetHeight) h.style.setProperty('--qb',(q.offsetTop+q.offsetHeight+8)+'px'); }).observe(q); }
 const SENIOR='선배 연구원';
 
 /* ───────── 미니게임 1: 다리 위에서 물 긷기 ───────── */
