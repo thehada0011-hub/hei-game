@@ -1281,7 +1281,7 @@ function haulGame(next){
   const cv=$('#hc'), g=cv.getContext('2d'), dpr=Math.min(devicePixelRatio,2); const W=cv.clientWidth,H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr;
   const LOADS=[['필터 가방',1],['채취관',1.4],['펌프 상자',2]];
   let li=0,h=0,st=1,locked=false,t=0,bumps=0,alive=true,last=performance.now(),flash=0,pulse=0; const msg=$('#hmsg');
-  const gust=()=>{ const c=t%5.5; return c>3.2?(c>3.9?2:1):0; };   // 0 잔잔, 1 예고, 2 강풍
+  const gust=()=>{ const c=t%10; return c>7.3?(c>8.2?2:1):0; };   // 0 잔잔, 1 예고, 2 강풍 · 10초에 한 번 바람이 불어요
   $('#hlock').addEventListener('click',()=>{ locked=!locked; $('#hlock').textContent=locked?'🔓 풀기':'🔒 고정'; });
   $('#hpull').addEventListener('click',()=>{ if(li>=3) return; if(locked){ locked=false; $('#hlock').textContent='🔒 고정'; }
     if(st<0.12){ msg.textContent='숨이 차요! 고정하고 잠깐 쉬세요.'; return; }
@@ -2600,7 +2600,7 @@ function focusHaul(next){ const {s,c,r,cv}=FOC; focusUI({bot:1,go:'당기기!',s
   const NAME=['필터 가방','채취관','펌프 상자'], WT=[1,1.4,2], ATT=[0.23,-0.15,0.25]; let load=mk[0](); grp.add(load);
   const wind=[]; for(let i=0;i<7;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.015,0.015),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0})); m.position.set(-3+i,BOT+0.4+i*0.6,1); grp.add(m); wind.push(m); }
   let li=0,h=0,st=1,locked=false,t=0,bumps=0,stars=0,alive=true,last=performance.now(),ended=false,gPrev=0,busy=false,pulse=0;
-  const gust=()=>{ const k=t%5.5; return k>3.2?(k>3.9?2:1):0; }, setLock=v=>{ locked=v; const b=$('#fsub'); b.textContent=v?'밧줄 풀기':'밧줄 고정'; b.classList.toggle('on',v); };
+  const gust=()=>{ const k=t%10; return k>7.3?(k>8.2?2:1):0; }, setLock=v=>{ locked=v; const b=$('#fsub'); b.textContent=v?'밧줄 풀기':'밧줄 고정'; b.classList.toggle('on',v); };
   $('#fsub').onclick=()=>{ if(!ended) setLock(!locked); }; $('#fclose').onclick=()=>{ if(!ended){ alive=false; focusOff(grp); } };
   $('#fgo').onclick=()=>{ if(ended||busy) return; if(locked) setLock(false);
     if(st<0.12){ sfx('no'); hint('숨이 차요! 밧줄을 고정하고 잠깐 쉬어요'); return; }
