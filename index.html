@@ -156,6 +156,13 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 .vial.used{visibility:hidden}
 .paper{background:#fff;border:1px solid #d9e2e4;border-radius:12px;padding:14px;margin:10px 0;text-align:left;font-size:14px}
 .paper .big{font-size:30px;font-weight:800;text-align:center;margin:6px 0 10px;color:var(--teal-d)}
+.gbar{position:relative;display:inline-block;vertical-align:middle;width:86px;height:12px;border-radius:6px;background:#f3c7c9}
+.gbar i{position:absolute;top:0;bottom:0;background:#7ee0b0;border-radius:6px}
+.gbar b{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#17323a;box-shadow:0 0 0 2px #fff}
+@media (max-width:380px){.gbar{width:64px}}
+.gbar.wide{width:100%;max-width:240px;height:14px}
+.paper td:has(+td>.gbar){white-space:nowrap}
+.gkey{font-size:11px;color:#5c7378;margin-top:6px}.gkey span{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 6px}
 .paper table{width:100%;border-collapse:collapse;font-size:13px}
 .paper td{padding:4px 6px;border-top:1px solid #edf1f2}.paper td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1401,7 +1408,7 @@ const AIR_VOL=0.300;  // 굴뚝에서 필터로 빨아들인 배출가스 양(�
 function airResult(done){
   const mg=G.dustMg||[6.2,8.5,11.3][Math.floor(Math.random()*3)]; G.dust=+(mg/AIR_VOL).toFixed(1); const over=G.dust>AIR_LIMIT; let tries=0;   // 저울에서 잰 먼지 무게로 농도를 계산해요
   openMini(`<div class="card"><h3>분석 결과지</h3><div class="paper"><div>접수번호 ${G.receipt} · 굴뚝 배출가스</div><table><tr><td>저울에서 잰 먼지 무게</td><td>${mg.toFixed(1)} mg</td></tr><tr><td>필터로 빨아들인 배출가스</td><td>${AIR_VOL.toFixed(3)} Sm³</td></tr></table><div style="margin:8px 0 2px;color:#3c5960;font-size:14px">${mg.toFixed(1)} mg ÷ ${AIR_VOL.toFixed(3)} Sm³ =</div><div class="big">먼지 ${G.dust} mg/Sm³</div>
-    <table><tr><td>이 공장의 배출허용기준</td><td>${AIR_LIMIT} mg/Sm³ 이하</td></tr></table></div><p>기준과 비교해 판정하세요.</p>
+    <table><tr><td>이 공장의 배출허용기준</td><td>${AIR_LIMIT} mg/Sm³ 이하</td></tr></table><div style="text-align:center;margin-top:10px">${gBar(G.dust,0,AIR_LIMIT,0,AIR_LIMIT*2,1)}</div>${GKEY}</div><p>기준과 비교해 판정하세요.</p>
     <div class="opts"><button class="opt" data-o="0">😊 기준 이내</button><button class="opt" data-o="1">☹️ 기준 초과</button></div></div>`);
   document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('bad')) return;
     if((b.dataset.o==='1')===over){ G.air.judge=tries?6:15; if(!over){ closeMini(); done(); return; }
@@ -1511,9 +1518,9 @@ function playTest(done){
   // 5) 판정
   function judge(){ let tries=0;
     openMini(`<div class="card"><h3>수질 판정</h3><p>네 항목이 모두 기준 안에 있어야 적합이에요.</p>
-      <div class="paper"><table><tr><td><b>항목</b></td><td><b>측정값</b></td><td><b>기준</b></td></tr>
-        <tr><td>pH</td><td>${C.ph.toFixed(1)}</td><td>5.8 ~ 8.6</td></tr><tr><td>탁도</td><td>${C.tur.toFixed(1)}</td><td>4 NTU 이하</td></tr>
-        <tr><td>대장균</td><td>${C.coli}</td><td>200 미만</td></tr><tr><td>잔류염소</td><td>${C.cl.toFixed(1)}</td><td>0.4 ~ 4.0</td></tr></table></div>
+      <div class="paper"><table><tr><td><b>항목</b></td><td><b>측정값</b></td><td><b>기준</b></td><td></td></tr>
+        <tr><td>pH</td><td>${C.ph.toFixed(1)}</td><td>5.8 ~ 8.6</td><td>${gBar(C.ph,5.8,8.6,4,10)}</td></tr><tr><td>탁도</td><td>${C.tur.toFixed(1)}</td><td>4 NTU 이하</td><td>${gBar(C.tur,0,4,0,8)}</td></tr>
+        <tr><td>대장균</td><td>${C.coli}</td><td>200 미만</td><td>${gBar(C.coli,0,200,0,400)}</td></tr><tr><td>잔류염소</td><td>${C.cl.toFixed(1)}</td><td>0.4 ~ 4.0</td><td>${gBar(C.cl,0.4,4,0,5)}</td></tr></table>${GKEY}</div>
       <div class="opts"><button class="opt" data-o="1">😊 적합</button><button class="opt" data-o="0">☹️ 부적합</button></div></div>`);
     document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('bad')) return;
       if((b.dataset.o==='1')===C.ok){ G.pl.judge=tries?15:30; closeMini(); done(C.ok); } else { tries++; b.classList.add('bad'); toast('측정값을 기준과 하나씩 다시 비교해 보세요'); } })); }
@@ -1540,8 +1547,8 @@ function remeasure(done){ const C=G.playCase; C.re++; C.cl=C.next; C.coli=C.coli
     <div class="opts" style="grid-template-columns:repeat(5,1fr);gap:6px">${CL_COL.map(([v,c])=>`<button class="opt" data-v="${v}" style="background:${c};padding:22px 0 6px;font-size:12px;box-shadow:0 3px 0 #c9a3b0">${v}</button>`).join('')}</div><p style="margin:8px 0 0"><small>단위 mg/L</small></p></div>`);
   document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ if(+b.dataset.v!==shown[0]){ tries++; b.style.opacity=.3; toast('색을 다시 비교해 보세요'); return; }
     const val=shown[0]; C.cl=val;
-    openMini(`<div class="card"><h3>${C.re}번째 재측정 · 판정</h3><div class="paper"><table><tr><td><b>항목</b></td><td><b>측정값</b></td><td><b>기준</b></td></tr>
-      <tr><td>잔류염소</td><td>${val.toFixed(1)}</td><td>0.4 ~ 4.0</td></tr><tr><td>대장균</td><td>${C.coli}</td><td>200 미만</td></tr><tr><td>pH</td><td>${C.ph.toFixed(1)}</td><td>5.8 ~ 8.6</td></tr><tr><td>탁도</td><td>${C.tur.toFixed(1)}</td><td>4 NTU 이하</td></tr></table></div>
+    openMini(`<div class="card"><h3>${C.re}번째 재측정 · 판정</h3><div class="paper"><table><tr><td><b>항목</b></td><td><b>측정값</b></td><td><b>기준</b></td><td></td></tr>
+      <tr><td>잔류염소</td><td>${val.toFixed(1)}</td><td>0.4 ~ 4.0</td><td>${gBar(val,0.4,4,0,5)}</td></tr><tr><td>대장균</td><td>${C.coli}</td><td>200 미만</td><td>${gBar(C.coli,0,200,0,400)}</td></tr><tr><td>pH</td><td>${C.ph.toFixed(1)}</td><td>5.8 ~ 8.6</td><td>${gBar(C.ph,5.8,8.6,4,10)}</td></tr><tr><td>탁도</td><td>${C.tur.toFixed(1)}</td><td>4 NTU 이하</td><td>${gBar(C.tur,0,4,0,8)}</td></tr></table>${GKEY}</div>
       <div class="opts"><button class="opt" data-o="1">😊 적합</button><button class="opt" data-o="0">☹️ 부적합</button></div></div>`);
     document.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{ if(o.classList.contains('bad')) return;
       if((o.dataset.o==='1')===C.ok){ closeMini(); done(C.ok); } else { o.classList.add('bad'); toast(val>4?'염소가 너무 많아도 부적합이에요':'측정값을 기준과 다시 비교해 보세요'); } })); })); }
@@ -1624,6 +1631,9 @@ function goodbye(){ G.lock=true; const n=doneCount(), el=document.createElement(
   $('#endBack').addEventListener('click',()=>{ el.remove(); G.lock=false; toast('다시 출근했어요! 남은 임무에도 도전해 보세요.'); });
   $('#endNew').addEventListener('click',()=>location.reload()); }
 // 결과 보고 뒤 버튼: 남은 임무가 있으면 바로 다음 임무를 고르고, 도장 3개를 모았으면 원장님께, 다 끝났으면 마을 둘러보기
+// 판정 막대: 초록 = 기준 안, 분홍 = 기준 밖, 검은 표시 = 측정값. 정답 색은 보여 주지 않고 아이가 위치를 보고 판단해요.
+function gBar(v,lo,hi,min,max,wide){ const pc=x=>Math.max(0,Math.min(100,(x-min)/(max-min)*100)); return `<span class="gbar${wide?' wide':''}"><i style="left:${pc(lo)}%;width:${pc(hi)-pc(lo)}%"></i><b style="left:${pc(v)}%"></b></span>`; }
+const GKEY='<div class="gkey"><span style="background:#7ee0b0"></span>기준 안<span style="background:#f3c7c9"></span>기준 밖<span style="background:#17323a;width:4px"></span>측정값</div>';
 function nextLabel(){ return doneCount()>=7?'마을 둘러보기':allDone()&&!G.cert?'원장님께 임명장 받으러 가기':'다음 미션 수행하기'; }
 function afterReport(){ if(doneCount()>=7) return; if(allDone()&&!G.cert){ toast('원장님께 가서 임명장을 받으세요!',3000); return; } setTimeout(()=>{ if(!G.lock&&!document.querySelector('#endScr')) missionSelect(); },350); }
 function missionSelect(){ const d=G.done, tag=x=>x?'<span class="dn">완료 ✓</span>':'';
@@ -2248,7 +2258,7 @@ function focusBioLab(next){ focusUI({hintTop:1,star:'배양 준비'}); const S=x
   hint('어린이집에서 가져온 아이스박스를 눌러 배지를 꺼내요');
   ob.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k;
     if(phase==='calc'){ if(+k!==N*1000/VOL){ sad('다시!'); b.style.opacity=.35; hint(`집락 ${N}개 ÷ 공기 0.02 ㎥. 1 ㎥에는 50배가 들어 있어요`); return; }
-      phase='judge'; sfx('good'); fPop(N*50+' CFU/㎥','good'); $('#fstar').textContent=N*50+' CFU/㎥'; opts([['😊 적합 (800 이하)','ok'],['☹️ 부적합 (800 초과)','bad']],'#12a594'); hint(`어린이집 총부유세균 기준은 ${LIMIT} CFU/㎥ 이하예요. 판정은?`); return; }
+      phase='judge'; sfx('good'); fPop(N*50+' CFU/㎥','good'); $('#fstar').textContent=N*50+' CFU/㎥'; opts([['😊 적합 (800 이하)','ok'],['☹️ 부적합 (800 초과)','bad']],'#12a594'); hint(`어린이집 총부유세균 기준은 ${LIMIT} CFU/㎥ 이하예요. 판정은?`); $('#fhint').insertAdjacentHTML('beforeend','<div style="margin-top:8px">'+gBar(N*50,0,LIMIT,0,LIMIT*2,1)+'</div>'); return; }
     if(phase==='judge'){ const over=N*50>LIMIT; if((k==='bad')!==over){ sad('다시 볼까요?'); b.style.opacity=.35; hint(`${N*50}과 기준 ${LIMIT}을 비교해요`); return; }
       phase='end'; ob.style.display='none'; hopT=0.4;
       hint(over?`기준 초과! 어린이집에 창문을 자주 열어 환기하고 청소한 뒤 다시 검사하자고 알려요`:`기준 이내! 해님반 공기는 깨끗해요`); xFinish(Math.max(6,15-(G.bioMiss||0)*2-miss*2),grp,next,clean); } };
