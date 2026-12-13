@@ -1234,8 +1234,8 @@ function reportGame(grade){
     <div><span>실험 순서</span><b>${s.order} / 15</b></div><div><span>등급 판정</span><b>${s.grade} / 15</b></div><div><span>합계</span><b>${total}점</b></div></div>
     ${(G.done.w=true,stampsHtml('w'))}<p style="font-weight:800;color:#c8102e">도장 쾅! 물환경조사과 · 하천 수질 검사 완료<br><small style="color:#3c5960">하천수 BOD ${G.bod.toFixed(1)} mg/L · ${grade}</small></p>
     <div class="fact"><b>알고 계셨나요?</b><br>실제 BOD 검사는 20℃에서 5일 동안 배양해야 결과가 나와요. 연구원은 이렇게 강물의 건강을 꾸준히 살펴요.</div>
-    <button class="go" id="ok">마을 둘러보기</button></div>`);
-  $('#ok').addEventListener('click',()=>{ closeMini(); flag.visible=true; G.done.w=true; setStep(0); toast('환경동 앞에 완료 깃발이 꽂혔어요!'); });
+    <button class="go" id="ok">${nextLabel()}</button></div>`);
+  $('#ok').addEventListener('click',()=>{ closeMini(); flag.visible=true; G.done.w=true; setStep(0); toast('환경동 앞에 완료 깃발이 꽂혔어요!'); afterReport(); });
 }
 /* ───────── 대기 임무: 굴뚝 측정 ───────── */
 function airField(done){ gearGame(()=>focusClimb(()=>focusHaul(()=>focusGauge(()=>filterGame(done))))); }
@@ -1408,8 +1408,8 @@ function airReport(){
     <div><span>필터 회수</span><b>${s.filter} / 10</b></div><div><span>무게 재기</span><b>${s.weigh} / 10</b></div><div><span>기준 판정</span><b>${s.judge} / 15</b></div><div><span>합계</span><b>${total}점</b></div></div>
     ${(G.done.a=true,stampsHtml('a'))}<p style="font-weight:800;color:#c8102e">도장 쾅! 대기환경과 · 굴뚝 대기 검사 완료<br><small style="color:#3c5960">굴뚝 먼지 ${G.dust} mg/Sm³ (${over?'기준 초과':'기준 이내'})</small></p>
     <div class="fact"><b>알고 계셨나요?</b><br>굴뚝 측정은 연구원이 무거운 장비를 직접 올려 연기가 밖으로 나오기 전 농도를 재요. 그래야 공장이 기준을 지키는지 정확히 알 수 있어요.</div>
-    <button class="go" id="ok">마을 둘러보기</button></div>`);
-  $('#ok').addEventListener('click',()=>{ closeMini(); flag2.visible=true; G.done.a=true; setStep(0); toast('공장 굴뚝 앞에 완료 깃발이 꽂혔어요!'); });
+    <button class="go" id="ok">${nextLabel()}</button></div>`);
+  $('#ok').addEventListener('click',()=>{ closeMini(); flag2.visible=true; G.done.a=true; setStep(0); toast('공장 굴뚝 앞에 완료 깃발이 꽂혔어요!'); afterReport(); });
 }
 const FACTS=['왜 굴뚝에 직접 올라갈까요? 연기가 밖으로 퍼지기 전의 농도를 재야 정확하기 때문이에요.','왜 다리 위에서 뜰까요? 강 한가운데 흐르는 물이 그 하천을 가장 잘 대표하기 때문이에요.',
   '왜 아이스박스에 넣을까요? 온도가 오르면 미생물이 활동해 수질이 변하기 때문이에요.',
@@ -1529,8 +1529,8 @@ function playReport(){ const s=G.pl, C=G.playCase, total=s.equip+s.sample+s.cl+s
     <div><span>pH 측정</span><b>${s.ph} / 20</b></div><div><span>수질 판정</span><b>${s.judge} / 30</b></div><div><span>합계</span><b>${total}점</b></div></div>
     ${(G.done.p=true,stampsHtml('p'))}<p style="font-weight:800;color:#c8102e">도장 쾅! 물환경조사과 · 물놀이터 수질 검사 완료<br><small style="color:#3c5960">결과: ${C.first?'적합 · 아이들이 신나게 놀고 있어요':`처음엔 부적합 → 염소 투입량을 늘리고 ${C.re}번 재측정해서 적합`}</small></p>
     <div class="fact"><b>알고 계셨나요?</b><br>물놀이형 수경시설은 물이 아이들 입과 눈에 닿기 쉬워서, 운영 기간에는 정기적으로 수질 검사를 받아요. 기준을 넘으면 운영을 멈추고 물을 갈아야 해요.</div>
-    <button class="go" id="ok">마을 둘러보기</button></div>`);
-  $('#ok').addEventListener('click',()=>{ closeMini(); setStep(0); }); }
+    <button class="go" id="ok">${nextLabel()}</button></div>`);
+  $('#ok').addEventListener('click',()=>{ closeMini(); setStep(0); afterReport(); }); }
 /* ───────── 도장과 임명장 ───────── */
 function stampsHtml(nw){ return `<div class="stamps">${[['w','<small>물환경조사과</small><br>하천 수질'],['p','<small>물환경조사과</small><br>물놀이터'],['a','<small>대기환경과</small><br>굴뚝 대기'],['d','<small>미세먼지분석과</small><br>미세먼지'],['i','<small>산업폐수과</small><br>골프장 농약'],['l','<small>생활환경과</small><br>실내공기질'],['g','<small>농산물검사소</small><br>농약 검사']].map(([k,t])=>`<div class="stamp ${G.done[k]?'on':''} ${k===nw?'new':''}"><span>${t}${G.done[k]?'<br>완료':''}</span></div>`).join('')}</div>`; }
 function stampBook(){ if(G.lock) return; const n=doneCount();
@@ -1601,6 +1601,9 @@ function goodbye(){ G.lock=true; const n=doneCount(), el=document.createElement(
   const wrap=document.createElement('div'); wrap.className='wrap'; wrap.appendChild(box); el.appendChild(wrap); document.body.appendChild(el);   // 글은 wrap 안에서만 스크롤, 마을 그림은 바닥에 고정 if(allDone()){ G.cert=true; setStep(G.step); }
   $('#endBack').addEventListener('click',()=>{ el.remove(); G.lock=false; toast('다시 출근했어요! 남은 임무에도 도전해 보세요.'); });
   $('#endNew').addEventListener('click',()=>location.reload()); }
+// 결과 보고 뒤 버튼: 남은 임무가 있으면 바로 다음 임무를 고르고, 도장 3개를 모았으면 원장님께, 다 끝났으면 마을 둘러보기
+function nextLabel(){ return doneCount()>=7?'마을 둘러보기':allDone()&&!G.cert?'원장님께 임명장 받으러 가기':'다음 미션 수행하기'; }
+function afterReport(){ if(doneCount()>=7) return; if(allDone()&&!G.cert){ toast('원장님께 가서 임명장을 받으세요!',3000); return; } setTimeout(()=>{ if(!G.lock&&!document.querySelector('#endScr')) missionSelect(); },350); }
 function missionSelect(){ const d=G.done, tag=x=>x?'<span class="dn">완료 ✓</span>':'';
   const dept=t=>`<div style="text-align:left;font-weight:800;font-size:16px;color:var(--teal-d);margin:8px 2px 0">${t}</div>`;
   openMini(`<div class="card"><h3>어느 과의 임무를 맡을까요?</h3><p>${G.name} 연구원, 오늘 할 임무를 골라요.</p><div class="steps">
@@ -2508,7 +2511,7 @@ function xReport(){ const st=G.xStars||0, k=G.xk; G.done[k]=true; let extra='';
   if(k==='d'&&G.dust){ const o=XMS.d.opts[G.dust.k]; setDust(String(G.dust.v),o[1],G.dust.k>=2?'주의보 발령':o[0]); G.airK=G.dust.k; G.alertLeft=G.airK>=2?90:0; setMasks(G.airK>=2); WALKERS.forEach(w=>w.told=false);
     extra=(G.airK>=2?'<p style="font-weight:700">📢 주의보 발령 중! 모두 마스크를 썼어요. 조금 뒤에 해제돼요.</p>':G.airK===0?'<p style="font-weight:700">🌤️ 공기가 좋아요! 원장님께 가 보세요.</p>':'')+`<p style="font-weight:700">마을 미세먼지 신호등에 <b style="color:${o[1]}">초미세 ${G.dust.v} · ${o[0]}</b>이 켜졌어요!</p>`; }
   openMini(`<div class="card rep"><h3>보고 완료!</h3><div class="stars" style="font-size:30px">★ ${st} / 15</div>${stampsHtml(k)}<p style="font-weight:800;color:#c8102e">도장 쾅! ${XM.name} · ${XM.job} 완료</p>${extra}
-    <div class="fact"><b>알고 계셨나요?</b><br>${XM.fact}</div><button class="go" id="ok">마을 둘러보기</button></div>`); $('#ok').addEventListener('click',()=>{ closeMini(); setStep(0); }); }
+    <div class="fact"><b>알고 계셨나요?</b><br>${XM.fact}</div><button class="go" id="ok">${nextLabel()}</button></div>`); $('#ok').addEventListener('click',()=>{ closeMini(); setStep(0); afterReport(); }); }
 // 효과음: 파일 없이 소리를 직접 만들어요
 let AC=null;
 function sfx(k){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime, P={ok:[660,1320,.28,'sine'],good:[520,880,.22,'sine'],no:[240,150,.22,'triangle'],pop:[500,900,.08,'sine']}[k], o=AC.createOscillator(), g=AC.createGain();
