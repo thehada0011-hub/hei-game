@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>나는야 우리동네 새내기 연구원</title>
 <style>
+html,body{word-break:keep-all;overflow-wrap:break-word}
+p,h2,h3,.txt,#fhint,#toast,#quest{text-wrap:pretty}
 :root{--teal:#12a594;--teal-d:#0b7d70;--ink:#17323a;--paper:#fffdf7;--warn:#e5484d;--sun:#ffc53d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;background:#bfe6f5;touch-action:none;
@@ -1097,6 +1099,15 @@ function nextLine(){ if(!dq.length){ $('#dialog').style.display='none'; G.lock=f
 $('#dialog').addEventListener('click',nextLine);
 function openMini(html){ G.lock=true; const m=$('#mini'); m.innerHTML=html; m.style.display='flex'; }
 function closeMini(){ $('#mini').style.display='none'; $('#mini').innerHTML=''; G.lock=false; }
+// 글자 줄바꿈: 문장이 끝나는 곳(. ! ?)에서 다음 줄로 넘어가요. 단어 중간은 자르지 않아요(word-break:keep-all).
+const SENT=/([.!?]['"”’)]?)[ \t]+(?=[^\s(])/;
+function brkSent(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), list=[]; let n;
+  while((n=w.nextNode())){ if(n.parentElement&&n.parentElement.closest('button,select,option,input,textarea,script,style')) continue; if(SENT.test(n.data)) list.push(n); }
+  for(const t of list){ const parts=t.data.split(new RegExp(SENT.source,'g')), f=document.createDocumentFragment();
+    for(let i=0;i<parts.length;i+=2){ f.append(parts[i]+(parts[i+1]||'')); if(i+2<parts.length) f.append(document.createElement('br')); }
+    t.replaceWith(f); } }
+{ const mo=new MutationObserver(ms=>{ const seen=new Set(); for(const m of ms){ const el=m.target.nodeType===1?m.target:m.target.parentElement; if(el&&!seen.has(el)){ seen.add(el); brkSent(el); } } });
+  for(const id of ['#dtxt','#fhint','#toast','#mini','#qtx']){ const el=$(id); if(el){ brkSent(el); mo.observe(el,{childList:true,subtree:true,characterData:true}); } } }
 const SENIOR='선배 연구원';
 
 /* ───────── 미니게임 1: 다리 위에서 물 긷기 ───────── */
