@@ -82,7 +82,7 @@ const SC={
   async cert(){ await boot('cert'); await enter(); await ev("Object.keys(G.done).forEach(k=>G.done[k]=true); G.cert=true; certCard()"); await hold(3); await rec(120); },
   // 마을 이동 장면들
   async tour1(){ await boot('tour1'); await enter(); await ev("setStep(10); board(car2); car2.position.set(60,0,ROAD_Z-2); car2.rotation.y=Math.PI/2; G.yaw=-Math.PI/2; camPos.set(50,6,ROAD_Z-2)"); await hold(15); await travel([100,13],110); },
-  async tour2(){ await boot('tour2'); await enter(); await ev("setStep(18); board(car); car.position.set(-20,0,ROAD_Z+2); car.rotation.y=-Math.PI/2; G.yaw=Math.PI/2; camPos.set(-10,6,ROAD_Z+2)"); await hold(15); await travel([-70,17],110); },
+  async tour2(){ await boot('tour2'); await enter(); await ev("XM=XMS.i; G.xk='i'; setStep(24); ITEMS_X.forEach(i=>i.g.visible=false); board(carI); carI.position.set(96,0,ROAD_Z-2); carI.rotation.y=Math.PI/2; G.yaw=-Math.PI/2; camPos.set(86,6,ROAD_Z-2); qtCache=null;"); await hold(20); const n=await travel([152,13],95); await travel([158,-40],150-n); },
   async tour3(){ await boot('tour3'); await enter(); await ev("setStep(20); setPlay('ok')"); await place(-56,-39.5,0.6); await hold(15); await travel([-72,-63.5],110); },
 };
 async function gcRun(){ let holding=false,endN=0;
