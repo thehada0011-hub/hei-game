@@ -1460,7 +1460,7 @@ joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercance
 let camId=null,camX=0,camY0=0,camAx=0,camSX=0,camSY=0;   // camAx: 이번에 미는 방향 (0 아직 모름, 1 좌우, 2 위아래)
 canvas.addEventListener('pointerdown',e=>{ camId=e.pointerId; camX=camSX=e.clientX; camY0=camSY=e.clientY; camAx=0; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove',e=>{ if(e.pointerId!==camId) return; G.camT=performance.now(); if(!camAx){ const ax=Math.abs(e.clientX-camSX), ay=Math.abs(e.clientY-camSY); if(Math.max(ax,ay)>10) camAx=ay>ax*1.6?2:1; }   // 한 번 밀 때는 좌우나 위아래 한쪽만 움직여요. 좌우로 돌리다가 화면이 오르내리지 않아요
-  if(camAx!==2) G.yaw-=(e.clientX-camX)*0.006; if(camAx===2) G.pitch=Math.max(-0.4,Math.min(0.6,(G.pitch||0)-(e.clientY-camY0)*0.0028)); camX=e.clientX; camY0=e.clientY; });   // 위아래로 밀면 올려다보거나 내려다봐요 (범위 안에서만)
+  if(camAx!==2) G.yaw-=(e.clientX-camX)*0.006; G.pitch=0; camX=e.clientX; camY0=e.clientY; });   // 화면 높이(위아래 각도)는 지금 각도로 고정해요. 좌우로만 돌려요
 const camEnd=e=>{ if(e.pointerId===camId) camId=null; }; canvas.addEventListener('pointerup',camEnd); canvas.addEventListener('pointercancel',camEnd);
 const keys={}; addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; keys[e.code]=true; if(e.code==='KeyE'&&curAct&&!G.lock) curAct.fn(); if(e.code==='Space') doJump(); });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
