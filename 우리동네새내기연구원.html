@@ -5139,11 +5139,11 @@ let factI=0;
 /* ───────── 조작 ───────── */
 // 누른 곳으로 스스로 가기: 화면을 톡 누르면 그 자리의 땅을 찾고, 건물과 강을 돌아가는 길을 찾아 걸어가요(차도 같아요).
 let nav=null;   // {e:움직일 대상, inside, pts:[[x,z]...], x,z:지난 위치, slow:막힌 시간, re:다시 찾은 횟수}
-const navRing=new THREE.Mesh(new THREE.RingGeometry(0.5,0.72,28),new THREE.MeshBasicMaterial({color:0xff5a4e,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide})); navRing.rotation.x=-Math.PI/2; navRing.visible=false; scene.add(navRing);
+const navRing=new THREE.Mesh(new THREE.RingGeometry(0.5,0.72,28),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide})); navRing.rotation.x=-Math.PI/2; navRing.visible=false; scene.add(navRing);
 // 이동 화살표: 가는 길 바닥에 화살표가 흐르고, 도착할 자리 위에는 아래를 가리키는 화살표가 통통 튀어요
-const navPin=new THREE.Mesh(new THREE.ConeGeometry(0.38,0.8,16),new THREE.MeshBasicMaterial({color:0xff5a4e})); navPin.rotation.x=Math.PI; navPin.visible=false; scene.add(navPin);
+const navPin=new THREE.Mesh(new THREE.ConeGeometry(0.38,0.8,16),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false})); navPin.rotation.x=Math.PI; navPin.visible=false; scene.add(navPin);
 const chevGeo=new THREE.ShapeGeometry(new THREE.Shape([[0,0.5],[0.5,-0.1],[0.5,-0.45],[0,0.1],[-0.5,-0.45],[-0.5,-0.1]].map(a=>new THREE.Vector2(...a)))); chevGeo.rotateX(-Math.PI/2); chevGeo.rotateY(Math.PI);
-const NAV_CHEV=Array.from({length:12},()=>{ const m=new THREE.Mesh(chevGeo,new THREE.MeshBasicMaterial({color:0xff5a4e,transparent:true,depthWrite:false,side:THREE.DoubleSide})); m.visible=false; scene.add(m); return m; });
+const NAV_CHEV=Array.from({length:12},()=>{ const m=new THREE.Mesh(chevGeo,new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,transparent:true,depthWrite:false,side:THREE.DoubleSide})); m.visible=false; scene.add(m); return m; });
 const navStop=()=>{ nav=null; navRing.visible=navPin.visible=false; for(const m of NAV_CHEV) m.visible=false; };
 function navDraw(time){ const p=nav.e.position, q=navRing.position, gap=G.driving?3:1.8, big=G.driving?1.7:1; navRing.scale.setScalar((1+Math.sin(time*6)*0.12)*big);
   navPin.visible=true; navPin.scale.setScalar(big); navPin.position.set(q.x,q.y+1.1*big+Math.abs(Math.sin(time*5))*0.5,q.z);
@@ -5188,7 +5188,7 @@ function goTo(x,z,y=0){ const e=G.driving?drv:player.g, p=e.position, pts=findPa
 // 누른 화면 자리에서 가고 싶은 땅을 찾아요. 사람이나 차, 노란 화살표를 누르면 그 앞으로 가요
 const tapRay=new THREE.Raycaster();
 function tapSpot(px,py){ const e=G.driving?drv:player.g, ep=e.position; tapRay.setFromCamera(new THREE.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),camera);
-  const skip=new Set([e,arrow,navRing,navPin,...NAV_CHEV,...TRAIL,...PETALS,...SMOKE]), who=new Map([[npc.g,1.8],[boss.g,1.8],[marker,0]]); for(const c of CARS) if(c[0]!==e) who.set(c[0],G.driving?4.5:2.6);
+  const skip=new Set([e,arrow,navRing,navPin,...NAV_CHEV,...TRAIL,...PETALS,PETALS_R.m,...SMOKE]), who=new Map([[npc.g,1.8],[boss.g,1.8],[marker,0]]); for(const c of CARS) if(c[0]!==e) who.set(c[0],G.driving?4.5:2.6);
   const beside=(o,r)=>{ const q=o.position, d=Math.hypot(ep.x-q.x,ep.z-q.z)||1, k=Math.min(r,d)/d; return [q.x+(ep.x-q.x)*k,q.z+(ep.z-q.z)*k,floorAt(q.x,q.z)]; };
   const objs=scene.children.filter(o=>o.visible&&!skip.has(o)), nearD=camera.position.distanceTo(ep)*0.8;
   for(const h of tapRay.intersectObjects(objs,true)){ let o=h.object, ok=true, hit=null; for(;o&&o!==scene;o=o.parent){ if(!o.visible) ok=false; if(who.has(o)) hit=o; } if(!ok) continue;
@@ -5688,6 +5688,7 @@ function frame(now){
   // 의자에 앉기: 다리를 굽히고 의자 위에 앉아요. 움직이거나 뛰면 일어나요.
   if(G.sit&&!G.driving){ if(G.vy>0) G.sit=null; else { const b=G.sit; G.vy=0; player.g.position.set(b.x+Math.sin(b.ry)*0.1,0.2,b.z+Math.cos(b.ry)*0.1); player.g.rotation.y=b.ry; player.legL.rotation.x=player.legR.rotation.x=-1.5; player.armL.rotation.x=player.armR.rotation.x=-0.35; } }
   if(G.ride) rideTick(dt);
+  birdTick(!!G.sit&&!G.driving);
   if(G.swing) swingTick(dt); else FP.myPv.rotation.x*=0.94;
   for(const m of PETALS){ m.position.y-=dt*0.7; m.position.x+=Math.sin(time*1.5+m.userData.ph)*dt*0.5; m.rotation.x+=dt*2; m.rotation.z+=dt*1.4; if(m.position.y<0.1){ m.position.y=7+Math.random()*2; m.position.x=-83+(Math.random()-0.5)*9; m.position.z=-28+(Math.random()-0.5)*9; } }
   for(const f of FISH){
@@ -6395,10 +6396,28 @@ function bgmSchedule(I,song,t,step){ const len=60/song.bpm/2, i=step%128, bar=i>
   song.play(I,t,e,c,m,len,L,bar); return len; }
 function bgmTick(){ if(!BGM.playing||!AC) return; const song=SONGS[BGM.song]||SONGS.walk; while(BGM.next<AC.currentTime+0.35){ BGM.next+=bgmSchedule(BGM.I,song,BGM.next,BGM.step++); } }
 function bgmStart(){ if(!BGM.on||BGM.playing) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
-  if(!BGM.G){ BGM.G=bgmGraph(AC,AC.destination); BGM.I=bgmInst(AC,BGM.G); }
+  if(!BGM.G){ BGM.duck=AC.createGain(); BGM.duck.connect(AC.destination); BGM.G=bgmGraph(AC,BGM.duck); BGM.I=bgmInst(AC,BGM.G); }
   const v=BGM.VOL*((SONGS[BGM.song]||SONGS.walk).gain)*0.13, o=BGM.G.out.gain; o.cancelScheduledValues(AC.currentTime); o.setValueAtTime(0.0001,AC.currentTime); o.exponentialRampToValueAtTime(v,AC.currentTime+1.5);
   BGM.playing=true; BGM.next=AC.currentTime+0.1; BGM.timer=setInterval(bgmTick,100); bgmTick(); }catch(e){} }
 function bgmStop(){ if(!BGM.playing) return; BGM.playing=false; clearInterval(BGM.timer); try{ BGM.G.out.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); }catch(e){} }
+/* ───────── 산새소리: 벚꽃나무 의자에 앉아 있는 동안 여러 새가 번갈아 지저귀어요 (파일 없이 직접 만든 소리) ───────── */
+function birdGraph(ctx,dest){ const out=ctx.createGain(), bus=ctx.createGain(), dl=ctx.createDelay(1), fb=ctx.createGain(), lp=ctx.createBiquadFilter(), wet=ctx.createGain();   // 숲에서 울리는 듯한 메아리를 조금 섞어요
+  dl.delayTime.value=0.19; fb.gain.value=0.38; lp.type='lowpass'; lp.frequency.value=3200; wet.gain.value=0.3; bus.connect(out); bus.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(out); out.connect(dest);
+  const R=(a,b)=>a+Math.random()*(b-a);
+  // 짧은 울음 한 번: pts는 [시간 비율, 높이(Hz)]
+  const note=(t,d,pts,v,dst)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(pts[0][1],t); for(const [k,f] of pts.slice(1)) o.frequency.exponentialRampToValueAtTime(f,t+d*k);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+Math.min(0.02,d*0.25)); g.gain.setValueAtTime(v,t+d*0.55); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(dst); o.start(t); o.stop(t+d+0.02); };
+  const KIND=[
+    (t,v,k,c)=>{ const n=2+Math.floor(R(0,3)); for(let i=0;i<n;i++){ note(t,0.085,[[0,5200*k],[1,4700*k]],v*0.8,c); note(t+0.11,0.15,[[0,3700*k],[1,3500*k]],v,c); t+=0.33; } return t; },                       // 박새: 치-쥬 치-쥬
+    (t,v,k,c)=>{ const n=7+Math.floor(R(0,6)); for(let i=0;i<n;i++){ note(t,0.05,[[0,4900*k-i*110],[0.5,5500*k-i*110],[1,4300*k-i*110]],v*(0.45+0.55*Math.sin((i+1)/(n+1)*Math.PI)),c); t+=0.068; } return t; },   // 또르르르 구르는 소리
+    (t,v,k,c)=>{ note(t,0.42,[[0,2500*k],[0.6,2560*k],[1,2500*k]],v*0.7,c); t+=0.46; note(t,0.09,[[0,3000*k],[1,4600*k]],v,c); note(t+0.11,0.12,[[0,4500*k],[1,2900*k]],v,c); return t+0.3; },                      // 휘파람새: 호오- 호켓
+    (t,v,k,c)=>{ const n=3+Math.floor(R(0,4)); for(let i=0;i<n;i++){ const f=R(3300,4900)*k, d=R(0.07,0.14); note(t,d,[[0,f],[0.45,f*R(1.1,1.35)],[1,f*R(0.8,1)]],v*R(0.6,1),c); t+=d+R(0.03,0.09); } return t; } ];      // 재잘재잘
+  let last=-1; return { out, call(t){ let i; do{ i=Math.floor(Math.random()*KIND.length); } while(i===last); last=i; const far=Math.random(), v=0.5*(1-far*0.65), g=ctx.createGain(); let d=g; if(ctx.createStereoPanner){ d=ctx.createStereoPanner(); d.pan.value=R(-0.8,0.8); g.connect(d); } d.connect(bus); return KIND[i](t,v,R(0.9,1.1),g); } }; }
+const BIRD={on:false,G:null,next:0,next2:0};
+function birdTick(sit){ if(sit!==BIRD.on){ BIRD.on=sit; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); if(!BIRD.G) { BIRD.G=birdGraph(AC,AC.destination); BIRD.G.out.gain.value=0.0001; } const t=AC.currentTime, o=BIRD.G.out.gain;
+      o.setTargetAtTime(sit?0.2:0.0001,t,sit?0.4:0.25); if(sit){ BIRD.next=t+0.3; BIRD.next2=t+2.2; }
+      if(BGM.duck) BGM.duck.gain.setTargetAtTime(sit?0.4:1,t,0.6); }catch(e){} }   // 앉아 있는 동안은 음악을 작게 줄여 새소리가 잘 들려요
+  if(!BIRD.on||!BIRD.G) return; const t=AC.currentTime; try{ if(t>=BIRD.next-0.1) BIRD.next=BIRD.G.call(Math.max(t+0.02,BIRD.next))+0.5+Math.random()*1.6; if(t>=BIRD.next2-0.1) BIRD.next2=BIRD.G.call(Math.max(t+0.02,BIRD.next2))+1.5+Math.random()*3; }catch(e){} }
 function bgmBtn(){ const b=$('#pMusic'); if(b){ b.textContent=BGM.on?'♪ 음악 끄기':'♪ 음악 켜기'; b.classList.toggle('off',!BGM.on); } }
 $('#pMusic').addEventListener('click',()=>{ BGM.on=!BGM.on; store.set('hei_bgm',BGM.on?'on':'off'); BGM.on?bgmStart():bgmStop(); bgmBtn(); }); bgmBtn();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) bgmStop(); else if($('#hud').style.display==='block') bgmStart(); });   // 다른 탭으로 가면 잠깐 멈춰요
