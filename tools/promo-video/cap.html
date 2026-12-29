@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box} html,body{width:1920px;height:1080px;background:transparent;font-family:Pretendard,sans-serif}
+.cap{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;background:rgba(12,70,76,.88);color:#fff;padding:20px 46px 20px 22px;border-radius:80px;box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap}
+.n{width:66px;height:66px;border-radius:50%;background:#ffd84d;color:#0c464c;font-size:38px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.t{font-size:54px;font-weight:700;letter-spacing:-.01em}
+</style></head><body><div class="cap"><div class="n" id="n"></div><div class="t" id="t"></div></div>
+<script>const q=new URLSearchParams(location.search); n.textContent=q.get('n'); t.textContent=q.get('t'); const y=q.get('y')||910; if(y) document.querySelector('.cap').style.top=y+'px';</script></body></html>
