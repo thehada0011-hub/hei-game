@@ -100,10 +100,6 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #timer{position:absolute;top:calc(var(--qb,calc(64px + env(safe-area-inset-top))) + 48px);right:10px;background:#17323a;color:#fff;border-radius:14px;
   padding:8px 10px 8px 14px;font-weight:700;font-size:14px;display:none;align-items:center;gap:10px}
 #timer button{background:var(--sun);color:#3b2a00;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
-#joy{position:absolute;left:22px;bottom:calc(30px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;
-  background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;
-  box-shadow:0 3px 10px rgba(0,40,50,.3)}
 #act{position:absolute;right:18px;bottom:calc(112px + env(safe-area-inset-bottom));min-width:132px;padding:18px 20px;border-radius:999px;
   background:var(--teal);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 0 var(--teal-d),0 10px 18px rgba(0,60,60,.3);display:none}
 #act:active{transform:translateY(4px);box-shadow:0 2px 0 var(--teal-d)}
@@ -284,7 +280,6 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
   <button id="goHome">🏢 연구원으로 바로 가기</button>
   <div id="pill"><button id="pExit">나가기</button><button id="pMap">우리동네지도</button><button id="pMusic">♪ 음악 끄기</button></div>
   <div id="timer"><span id="ttx"></span><button id="tskip">⏩ 빨리 감기</button></div>
-  <div id="joy"><div id="knob"></div></div>
   <button id="wave" aria-label="인사하기">👋</button>
   <button id="stampBtn" aria-label="도장판">📔</button>
   <button id="jump" aria-label="점프">⤴</button>
@@ -5142,18 +5137,81 @@ const FACTS=['왜 굴뚝에 직접 올라갈까요? 연기가 밖으로 퍼지�
 let factI=0;
 
 /* ───────── 조작 ───────── */
-const joy={x:0,y:0,id:null}; const joyEl=$('#joy'),knob=$('#knob');
-function joyMove(e){ const r=joyEl.getBoundingClientRect(); let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2); const m=Math.hypot(dx,dy),R=r.width/2-10; if(m>R){ dx*=R/m; dy*=R/m; }
-  joy.x=dx/R; joy.y=dy/R; knob.style.transform=`translate(${dx}px,${dy}px)`; }
-joyEl.addEventListener('pointerdown',e=>{ joy.id=e.pointerId; joyEl.setPointerCapture(e.pointerId); joyMove(e); });
-joyEl.addEventListener('pointermove',e=>{ if(e.pointerId===joy.id) joyMove(e); });
-const joyEnd=e=>{ if(e.pointerId!==joy.id) return; joy.id=null; joy.x=joy.y=0; knob.style.transform=''; };
-joyEl.addEventListener('pointerup',joyEnd); joyEl.addEventListener('pointercancel',joyEnd);
+// 누른 곳으로 스스로 가기: 화면을 톡 누르면 그 자리의 땅을 찾고, 건물과 강을 돌아가는 길을 찾아 걸어가요(차도 같아요).
+let nav=null;   // {e:움직일 대상, inside, pts:[[x,z]...], x,z:지난 위치, slow:막힌 시간, re:다시 찾은 횟수}
+const navRing=new THREE.Mesh(new THREE.RingGeometry(0.5,0.72,28),new THREE.MeshBasicMaterial({color:0xff5a4e,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide})); navRing.rotation.x=-Math.PI/2; navRing.visible=false; scene.add(navRing);
+// 이동 화살표: 가는 길 바닥에 화살표가 흐르고, 도착할 자리 위에는 아래를 가리키는 화살표가 통통 튀어요
+const navPin=new THREE.Mesh(new THREE.ConeGeometry(0.38,0.8,16),new THREE.MeshBasicMaterial({color:0xff5a4e})); navPin.rotation.x=Math.PI; navPin.visible=false; scene.add(navPin);
+const chevGeo=new THREE.ShapeGeometry(new THREE.Shape([[0,0.5],[0.5,-0.1],[0.5,-0.45],[0,0.1],[-0.5,-0.45],[-0.5,-0.1]].map(a=>new THREE.Vector2(...a)))); chevGeo.rotateX(-Math.PI/2); chevGeo.rotateY(Math.PI);
+const NAV_CHEV=Array.from({length:12},()=>{ const m=new THREE.Mesh(chevGeo,new THREE.MeshBasicMaterial({color:0xff5a4e,transparent:true,depthWrite:false,side:THREE.DoubleSide})); m.visible=false; scene.add(m); return m; });
+const navStop=()=>{ nav=null; navRing.visible=navPin.visible=false; for(const m of NAV_CHEV) m.visible=false; };
+function navDraw(time){ const p=nav.e.position, q=navRing.position, gap=G.driving?3:1.8, big=G.driving?1.7:1; navRing.scale.setScalar((1+Math.sin(time*6)*0.12)*big);
+  navPin.visible=true; navPin.scale.setScalar(big); navPin.position.set(q.x,q.y+1.1*big+Math.abs(Math.sin(time*5))*0.5,q.z);
+  let i=0, at=(G.driving?3.2:1.1)+(time*(G.driving?5:3))%gap, a=[p.x,p.z], gone=0;
+  for(const b of nav.pts){ const d=Math.hypot(b[0]-a[0],b[1]-a[1]); while(i<NAV_CHEV.length&&at<gone+d){ const k=(at-gone)/d, x=a[0]+(b[0]-a[0])*k, z=a[1]+(b[1]-a[1])*k, m=NAV_CHEV[i];
+      m.visible=Math.hypot(q.x-x,q.z-z)>0.9*big; m.position.set(x,floorAt(x,z)+0.27,z); m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); m.scale.setScalar(big); m.material.opacity=0.95-i*0.06; i++; at+=gap; }
+    gone+=d; a=b; }
+  for(;i<NAV_CHEV.length;i++) NAV_CHEV[i].visible=false; }
+const inRoofZone=(x,z)=>x>=ROOF.x0-0.6&&x<=ROOF.sx1+0.6&&z>=ROOF.z0-0.6&&z<=ROOF.z1+0.6;
+// (cx,cz)에서 (x,z)로 한 걸음 갈 수 있는지. 모서리에 걸리지 않게 실제 몸보다 조금 넉넉하게 봐요
+function navOk(x,z,cx,cz){ if(G.driving) return !blocked(x,z,1.8);
+  if(x>-300&&inRoofZone(x,z)) return cliffs(x,z)===0&&!pBlocked(x,z,cx,cz);
+  return !blocked(x,z,0.6)&&Math.abs(floorAt(cx,cz)-floorAt(x,z))<=0.9; }
+function navClear(a,b){ const d=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.ceil(d/0.25); let x=a[0], z=a[1];
+  for(let i=1;i<=n;i++){ const nx=a[0]+(b[0]-a[0])*i/n, nz=a[1]+(b[1]-a[1])*i/n; if(!navOk(nx,nz,x,z)) return false; x=nx; z=nz; } return true; }
+// 길 찾기(A*). 갈 수 없는 곳을 누르면 갈 수 있는 자리 가운데 가장 가까운 곳까지 가요. gy는 누른 곳의 바닥 높이(옥상인지 땅인지)
+function findPath(sx,sz,gx,gz,gy){ const C=G.driving?1:0.5, B=G.inside?[IX-10,IX+10,IZ-21,IZ+23]:[-129,191,-90,91], W=Math.round((B[1]-B[0])/C)+1, H=Math.round((B[3]-B[2])/C)+1;
+  const X=i=>B[0]+(i%W)*C, Z=i=>B[2]+Math.floor(i/W)*C, cell=(x,z)=>Math.max(0,Math.min(H-1,Math.round((z-B[2])/C)))*W+Math.max(0,Math.min(W-1,Math.round((x-B[0])/C)));
+  const memo=new Uint8Array(W*H), free=i=>{ if(!memo[i]){ const x=X(i), z=Z(i); memo[i]=navOk(x,z,x,z)?1:2; } return memo[i]===1; };
+  const near=(x,z,y)=>{ const c=cell(x,z), ci=c%W, cj=Math.floor(c/W); let best=-1, bd=1e9;
+    for(let r=0;r<=30/C&&r*C<=bd+C;r++) for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di+=(Math.abs(dj)===r?1:Math.max(1,2*r))){ const i=ci+di, j=cj+dj; if(i<0||j<0||i>=W||j>=H) continue;
+      const k=j*W+i; if(!free(k)||Math.abs(floorAt(X(k),Z(k))-y)>1.5) continue; const d=Math.hypot(X(k)-x,Z(k)-z); if(d<bd){ bd=d; best=k; } }
+    return best; };
+  const s=near(sx,sz,floorAt(sx,sz)), g=near(gx,gz,gy); if(s<0||g<0) return null;
+  const cost=new Float32Array(W*H).fill(1e9), from=new Int32Array(W*H).fill(-1), done=new Uint8Array(W*H), hk=[], hv=[];   // hk·hv: 가장 가까운 칸부터 꺼내는 힙
+  const push=(v,k)=>{ let i=hk.length; hk.push(k); hv.push(v); while(i){ const p=(i-1)>>1; if(hk[p]<=k) break; hk[i]=hk[p]; hv[i]=hv[p]; i=p; } hk[i]=k; hv[i]=v; };
+  const pop=()=>{ const v=hv[0], k=hk.pop(), w=hv.pop(), n=hk.length; if(n){ let i=0; for(;;){ let c=2*i+1; if(c>=n) break; if(c+1<n&&hk[c+1]<hk[c]) c++; if(hk[c]>=k) break; hk[i]=hk[c]; hv[i]=hv[c]; i=c; } hk[i]=k; hv[i]=w; } return v; };
+  const est=i=>{ const a=Math.abs(i%W-g%W), b=Math.abs(Math.floor(i/W)-Math.floor(g/W)); return Math.max(a,b)+0.414*Math.min(a,b); };
+  let best=s, bh=est(s); cost[s]=0; push(s,bh);
+  while(hk.length){ const c=pop(); if(done[c]) continue; done[c]=1; const h=est(c); if(h<bh){ bh=h; best=c; } if(c===g) break;
+    const ci=c%W, cj=Math.floor(c/W), cx=X(c), cz=Z(c), go=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&free(j*W+i)&&(!inRoofZone(X(j*W+i),Z(j*W+i))||navOk(X(j*W+i),Z(j*W+i),cx,cz));
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const i=ci+di, j=cj+dj; if(!go(i,j)||(di&&dj&&!(go(i,cj)&&go(ci,j)))) continue;
+      const k=j*W+i, nc=cost[c]+(di&&dj?1.414:1); if(nc<cost[k]-1e-4){ cost[k]=nc; from[k]=c; push(k,nc+est(k)); } } }
+  const cells=[]; for(let i=best;i>=0;i=from[i]) cells.push([X(i),Z(i)]); cells.reverse();
+  // 누른 자리에 딱 맞게 서고, 곧장 갈 수 있는 구간은 한 번에 이어요
+  const last=cells[cells.length-1]; if(best===g&&Math.hypot(last[0]-gx,last[1]-gz)<=C&&navClear(last,[gx,gz])) cells.push([gx,gz]);
+  const pts=[]; let a=[sx,sz]; if(!navClear(a,cells[0])){ pts.push(cells[0]); a=cells[0]; }
+  for(let i=0;i<cells.length;){ let k=i; for(let q=i+1;q<cells.length;q=q+4<cells.length||q===cells.length-1?q+4:cells.length-1){ if(!navClear(a,cells[q])) break; k=q; } a=cells[k]; pts.push(a); i=k+1; }
+  return pts; }
+function goTo(x,z,y=0){ const e=G.driving?drv:player.g, p=e.position, pts=findPath(p.x,p.z,x,z,y); if(!pts||!pts.length){ navStop(); return false; }
+  const [gx,gz]=pts[pts.length-1]; nav={e,inside:G.inside,pts,x:p.x,z:p.z,slow:0,re:0,goal:[x,z,y]}; navRing.position.set(gx,floorAt(gx,gz)+0.26,gz); navRing.visible=true; return true; }
+// 누른 화면 자리에서 가고 싶은 땅을 찾아요. 사람이나 차, 노란 화살표를 누르면 그 앞으로 가요
+const tapRay=new THREE.Raycaster();
+function tapSpot(px,py){ const e=G.driving?drv:player.g, ep=e.position; tapRay.setFromCamera(new THREE.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),camera);
+  const skip=new Set([e,arrow,navRing,navPin,...NAV_CHEV,...TRAIL,...PETALS,...SMOKE]), who=new Map([[npc.g,1.8],[boss.g,1.8],[marker,0]]); for(const c of CARS) if(c[0]!==e) who.set(c[0],G.driving?4.5:2.6);
+  const beside=(o,r)=>{ const q=o.position, d=Math.hypot(ep.x-q.x,ep.z-q.z)||1, k=Math.min(r,d)/d; return [q.x+(ep.x-q.x)*k,q.z+(ep.z-q.z)*k,floorAt(q.x,q.z)]; };
+  const objs=scene.children.filter(o=>o.visible&&!skip.has(o)), nearD=camera.position.distanceTo(ep)*0.8;
+  for(const h of tapRay.intersectObjects(objs,true)){ let o=h.object, ok=true, hit=null; for(;o&&o!==scene;o=o.parent){ if(!o.visible) ok=false; if(who.has(o)) hit=o; } if(!ok) continue;
+    if(hit) return beside(hit,who.get(hit));
+    const {x,y,z}=h.point, f=floorAt(x,z);
+    if(Math.abs(y-f)<0.6) return [x,z,f];                                             // 바닥
+    if(h.distance>nearD&&(y<3.2||blocked(x,z,0.1))) return [x,z,x>ROOF.x1&&f<ROOF.y&&y>=f?f:y>ROOF.y-0.3?f:0]; }   // 건물 벽, 팻말, 물건. 나뭇잎이나 구름은 지나쳐 뒤의 땅을 봐요
+  const d=tapRay.ray.direction, m=Math.hypot(d.x,d.z)||1; return [ep.x+d.x/m*30,ep.z+d.z/m*30,0]; }   // 하늘을 누르면 그 방향으로 조금 가요
+function tapGo(px,py){ if(G.lock||G.ride) return; const t=tapSpot(px,py); if(goTo(...t)) G.camT=0; }
+// 매 순간 갈 방향을 돌려줘요: [앞뒤, 좌우, 남은 거리]. 도착했거나 막히면 멈춰요
+function navStep(dt){ const e=G.driving?drv:player.g, p=e.position; if(G.lock||G.ride||nav.e!==e||nav.inside!==G.inside||(!G.swing&&Math.hypot(p.x-nav.x,p.z-nav.z)>4)){ navStop(); return null; }
+  if(!G.swing&&!G.sit){ nav.slow=Math.hypot(p.x-nav.x,p.z-nav.z)<1.2*dt?nav.slow+dt:0; if(nav.slow>0.6){ const re=nav.re+1, g=nav.goal; if(re>2||!goTo(...g)){ navStop(); return null; } nav.re=re; } }
+  nav.x=p.x; nav.z=p.z; const sp=G.driving?13:7.8;
+  while(nav.pts.length&&Math.hypot(nav.pts[0][0]-p.x,nav.pts[0][1]-p.z)<(nav.pts.length>1?0.2:0.3)) nav.pts.shift();
+  if(!nav.pts.length){ navStop(); return null; }
+  const dx=nav.pts[0][0]-p.x, dz=nav.pts[0][1]-p.z, d=Math.hypot(dx,dz); let left=d; for(let i=1;i<nav.pts.length;i++) left+=Math.hypot(nav.pts[i][0]-nav.pts[i-1][0],nav.pts[i][1]-nav.pts[i-1][1]);
+  const k=Math.max(0.11,Math.min(1,d/(sp*Math.max(dt,0.001)),G.driving?0.3+left/6:1)), ux=dx/d*k, uz=dz/d*k, s=Math.sin(G.yaw), c=Math.cos(G.yaw); return [-ux*s-uz*c,ux*c-uz*s,left]; }
 let camId=null,camX=0,camY0=0,camAx=0,camSX=0,camSY=0;   // camAx: 이번에 미는 방향 (0 아직 모름, 1 좌우, 2 위아래)
 canvas.addEventListener('pointerdown',e=>{ camId=e.pointerId; camX=camSX=e.clientX; camY0=camSY=e.clientY; camAx=0; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove',e=>{ if(e.pointerId!==camId) return; G.camT=performance.now(); if(!camAx){ const ax=Math.abs(e.clientX-camSX), ay=Math.abs(e.clientY-camSY); if(Math.max(ax,ay)>10) camAx=ay>ax*1.6?2:1; }   // 한 번 밀 때는 좌우나 위아래 한쪽만 움직여요. 좌우로 돌리다가 화면이 오르내리지 않아요
   if(camAx!==2) G.yaw-=(e.clientX-camX)*0.006; G.pitch=0; camX=e.clientX; camY0=e.clientY; });   // 화면 높이(위아래 각도)는 지금 각도로 고정해요. 좌우로만 돌려요
-const camEnd=e=>{ if(e.pointerId===camId) camId=null; }; canvas.addEventListener('pointerup',camEnd); canvas.addEventListener('pointercancel',camEnd);
+const camEnd=e=>{ if(e.pointerId===camId) camId=null; }; canvas.addEventListener('pointerup',e=>{ const tap=e.pointerId===camId&&!camAx&&e.button===0; camEnd(e); if(tap) tapGo(e.clientX,e.clientY); });   // 밀지 않고 톡 눌렀을 때만 그곳으로 가요
+ canvas.addEventListener('pointercancel',camEnd);
 const keys={}; addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; keys[e.code]=true; if(e.code==='KeyE'&&curAct&&!G.lock) curAct.fn(); if(e.code==='Space') doJump(); });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 function doWave(){ if(G.driving||G.lock) return; player.wave=1.4; const p=player.g.position;
@@ -5166,7 +5224,7 @@ function doWave(){ if(G.driving||G.lock) return; player.wave=1.4; const p=player
   FP.all.forEach((k,i)=>{ if(dist(p,[k.x,k.z])<12) setTimeout(()=>{ k.p.wave=1.4; FP.talk=5; bubble(k.p.g,pick(['안녕하세요, 연구원님!','연구원님이다! 안녕하세요~','같이 놀아요!','우와, 진짜 연구원님이다!','안녕하세요! 히히'])); },300+i*200); });
   for(const a of ANIMALS) if(dist(p,[a.g.position.x,a.g.position.z])<7){ a.hop=1.2; bubble(a.g,a.msg,a.fly?1.2:2.4);
     if(!a.met){ a.met=true; toast(`${a.name} 친구와 인사했어요! (${ANIMALS.filter(x=>x.met).length}/${ANIMALS.length})`); } } }
-// 버튼은 '누르는 순간'에 반응해요. 휴대폰은 다른 손가락이 조이스틱을 잡고 있으면 click을 만들어 주지 않아서, 걸으면서 누를 수 없었어요.
+// 버튼은 '누르는 순간'에 반응해요. 휴대폰은 다른 손가락이 화면을 누르고 있으면 click을 만들어 주지 않아서, 걸으면서 누를 수 없었어요.
 function doJump(){ if(!G.driving&&!G.lock&&player.g.position.y<=floorAt(player.g.position.x,player.g.position.z)+0.01) G.vy=8; }
 let noClickUntil=0;   // 누른 직후 뒤따라오는 click이 새로 뜬 화면의 버튼을 잘못 누르지 않게 잠깐 막아요
 document.addEventListener('click',e=>{ if(performance.now()<noClickUntil){ e.stopPropagation(); e.preventDefault(); } },true);
@@ -5179,9 +5237,9 @@ const dist=(p,a)=>Math.hypot(p.x-a[0],p.z-a[1]);
 let drv=car;
 function board(c){ drv=c; G.driving=true; player.g.visible=false;
   { const need=(G.step===1||G.step===17)?car:G.step===9?car2:G.step===24?xCar():null; if(need&&need!==c) toast(`이번 임무는 ${CARS.find(e=>e[0]===need)[3]} 차량을 타야 해요. 내려서 바꿔 타세요.`,3200); }
-  if(G.step===9&&c===car2){ setStep(10); ITEMS_A.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('조이스틱으로 운전해요. 도로 건너 동남쪽 공장까지!'); }
-  if(G.step===17&&c===car){ setStep(18); ITEMS_P.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('조이스틱으로 운전해요. 북서쪽 벚꽃길 옆 물놀이터까지!'); }
-  if(G.step===1&&c===car){ setStep(2); ITEMS.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('조이스틱으로 운전해요. 동쪽 강의 다리까지!'); } }
+  if(G.step===9&&c===car2){ setStep(10); ITEMS_A.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('가고 싶은 곳을 누르면 차가 가요. 도로 건너 동남쪽 공장까지!'); }
+  if(G.step===17&&c===car){ setStep(18); ITEMS_P.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('가고 싶은 곳을 누르면 차가 가요. 북서쪽 벚꽃길 옆 물놀이터까지!'); }
+  if(G.step===1&&c===car){ setStep(2); ITEMS.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('가고 싶은 곳을 누르면 차가 가요. 동쪽 강의 다리까지!'); } }
 function getOff(){ const a=drv.rotation.y; for(const s of [1,-1,0]){ const x=drv.position.x+Math.cos(a)*2.3*s, z=drv.position.z-Math.sin(a)*2.3*s; if(!blocked(x,z,0.5)||s===0){ player.g.position.set(x,0,z); break; } }
   G.driving=false; player.g.visible=true; player.g.rotation.y=drv.rotation.y; if(G.step===2&&dist(car.position,P.bridge)<14) setStep(3);
   if(G.step===10&&dist(car2.position,P.stack)<26) setStep(11);
@@ -5528,7 +5586,7 @@ const FP_SAY={
   // 뛰어노는 아이들: 놀이터 가운데를 빙글빙글 돌며 잡기 놀이를 해요
   for(const [coat,pants,s,girl] of [[0xe5484d,0x2c3e63,0.68,false],[0x7fd3e6,0x6b4a8a,0.6,true],[0xff8a3d,0x4a4f55,0.64,false]]){ const k=kid(coat,pants,s,girl,'run'); k.ph=FP.runners.length*1.25; k.x=-113+Math.cos(k.ph)*6.2; k.z=-68.5+Math.sin(k.ph)*4.6; k.p.g.position.set(k.x,0,k.z); FP.runners.push(k); }
 }
-// 연구원이 숲 미끄럼틀을 타요: 통나무 계단으로 올라가 만세 하고 내려와요. 타는 동안은 조이스틱이 잠겨요.
+// 연구원이 숲 미끄럼틀을 타요: 통나무 계단으로 올라가 만세 하고 내려와요. 타는 동안은 움직일 수 없어요.
 function rideTick(dt){ const R=G.ride, g=player.g, W=FP.wp, b=W[R.i], sl=b[3]==='slide'; G.vy=0;
   if(R.wait>0){ R.wait-=dt; g.position.y=R.y; player.armL.rotation.x=player.armR.rotation.x=-2.9; return; }
   const dx=b[0]-g.position.x, dy=b[1]-R.y, dz=b[2]-g.position.z, d=Math.hypot(dx,dy,dz), sp=(sl?7.5:3.4)*dt;
@@ -5537,7 +5595,7 @@ function rideTick(dt){ const R=G.ride, g=player.g, W=FP.wp, b=W[R.i], sl=b[3]===
   if(Math.hypot(dx,dz)>0.05) g.rotation.y=lerpAng(g.rotation.y,Math.atan2(dx,dz),dt*10);
   animPerson(player,!sl,dt); g.position.y=R.y-(sl?0.45:0);
   if(sl){ player.legL.rotation.x=player.legR.rotation.x=-1.35; player.armL.rotation.x=player.armR.rotation.x=-2.9; } }
-// 연구원이 빈 그네를 타요. 점점 크게 흔들리고, 버튼을 누르거나 조이스틱을 움직이면 내려요.
+// 연구원이 빈 그네를 타요. 점점 크게 흔들리고, 버튼을 누르거나 다른 곳으로 가면 내려요.
 function swingTick(dt){ const S=G.swing, g=player.g; S.t+=dt; G.vy=0; const a=Math.sin(S.t*2.1)*0.62*Math.min(1,S.t/3.5), pv=FP.myPv; pv.rotation.x=a;
   g.position.set(pv.position.x,3.3-3.02*Math.cos(a),pv.position.z-3.02*Math.sin(a)); g.rotation.set(a,0,0);
   player.legL.rotation.x=player.legR.rotation.x=-1.3+a*0.7; player.armL.rotation.x=-1.1; if(!(player.wave>0)) player.armR.rotation.x=-1.1; }
@@ -5580,8 +5638,9 @@ const PANO_P=new THREE.Vector3(), PANO_L=new THREE.Vector3();
 const camPos=new THREE.Vector3(0,6,16); let last=performance.now(),time=0,bridgeHint=false,camLook=0,sitK=0,stnT=0;
 function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; time+=dt;
-  let f=-joy.y, r=joy.x;
+  let f=0, r=0, far=false;
   if(keys.KeyW||keys.ArrowUp) f=1; if(keys.KeyS||keys.ArrowDown) f=-1; if(keys.KeyD||keys.ArrowRight) r=1; if(keys.KeyA||keys.ArrowLeft) r=-1;
+  if(nav){ if(f||r) navStop(); else { const n=navStep(dt); if(n){ f=n[0]; r=n[1]; far=n[2]>12; } } if(nav) navDraw(time); }   // 방향키를 누르면 스스로 가기를 멈추고 방향키를 따라요
   const mx=-Math.sin(G.yaw)*f+Math.cos(G.yaw)*r, mz=-Math.cos(G.yaw)*f-Math.sin(G.yaw)*r, mag=Math.min(1,Math.hypot(mx,mz));
   const ent=G.driving?drv:player.g, rad=G.driving?1.7:0.5; let moving=false;
   if(mag>0.1&&!G.lock&&!G.ride){ moving=true; G.sit=null; if(G.swing) swingOff(); const sp=(G.driving?13:7.8)*mag, h=Math.hypot(mx,mz), dx=mx/h*sp*dt, dz=mz/h*sp*dt;
@@ -5592,7 +5651,7 @@ function frame(now){
     ent.rotation.y=lerpAng(ent.rotation.y,Math.atan2(mx,mz),dt*(G.driving?7:13));
     // 시선 따라가기: 앞쪽(대각선 앞 포함)으로 갈 때는 카메라가 천천히 가는 방향을 바라봐요.
     // 옆걸음이나 뒷걸음, 화면을 직접 밀어 둘러보는 중(그리고 그 뒤 1.2초)에는 따라가지 않아요.
-    if(f>0.2&&Math.abs(Math.atan2(r,f))<1.15&&camId===null&&now-(G.camT||0)>1200) G.yaw=lerpAng(G.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*(G.driving?2.2:1.6)*mag)); }
+    if((far||f>0.2&&Math.abs(Math.atan2(r,f))<1.15)&&camId===null&&now-(G.camT||0)>1200) G.yaw=lerpAng(G.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*(G.driving?2.2:1.6)*mag)); }
   animPerson(player,moving&&!G.driving,dt); strollers(dt); golfTick(dt); busTick(dt);
   // 장비 줍기
   const its=(G.step===2||G.step===3)?ITEMS:(G.step===10||G.step===11)?ITEMS_A:(G.step===18||G.step===19)?ITEMS_P:G.step===24?ITEMS_X:null;
@@ -5737,7 +5796,7 @@ $('#enter').addEventListener('click',()=>{ const v=nm.value.trim().slice(0,6);
   if(BAD_WORDS.some(w=>v.toLowerCase().includes(w))){ $('#err').textContent='다른 이름을 적어 주세요.'; return; }
   G.name=v||'새내기'; store.set('hei_name',v); setNameTag(G.name); nm.blur();
   $('#start').style.display='none'; $('#hud').style.display='block'; setStep(0); G.lock=true;
-  bgmStart(); showIntro(()=>{ G.lock=false; say([['안내',`${G.name} 연구원, 첫 출근을 환영해요! 왼쪽 아래 조이스틱으로 걷고, 화면을 좌우로 밀면 둘러볼 수 있어요.`]]); });
+  bgmStart(); showIntro(()=>{ G.lock=false; say([['안내',`${G.name} 연구원, 첫 출근을 환영해요! 가고 싶은 곳을 누르면 그곳으로 걸어가요. 화면을 좌우로 밀면 둘러볼 수 있어요.`]]); });
 });
 function showIntro(done){ const el=document.createElement('div'); el.id='introScr';   // 출근 첫 화면: 미션지
   el.innerHTML=`<div class="sheet" role="dialog" aria-label="오늘의 미션"><div class="stamp">첫 출근</div><div class="tag">MISSION</div>
@@ -5746,7 +5805,7 @@ function showIntro(done){ const el=document.createElement('div'); el.id='introSc
     <p>선배 연구원에게 가서 임무를 받아<br>수행하며 체험해 볼까요?</p>
     <button class="go" id="introOk">확인</button></div>`;
   document.body.appendChild(el); $('#introTo').textContent=G.name+' 연구원에게'; $('#introOk').addEventListener('click',()=>{ el.remove(); done&&done(); }); }
-window.__G=G; window.__dbg={player,car,car2,carD,carI,carL,carG,P,marker}; window.__t={sampleGame,bottleGame,labGame,climbGame,haulGame,gaugeGame,filterGame,closeMini,focusSample,focusCatch,focusHaul,playTest,setPlay,playReport,doseGame,remeasure,focusDust,focusGolf,focusBio,focusBioLab,xReport,startMission,setStep,focusBOD,focusWeigh,enterLab,exitLab,focusInlet,focusTMS,focusVeg,focusGC,FP,DSTN,focusClimb,focusGauge,XMS,ITEMS,ITEMS_A,ITEMS_P,ITEMS_X,FISH,CAMP};
+window.__G=G; window.__dbg={camera,goTo,findPath,tapSpot,getNav:()=>nav,board,getOff,blocked,floorAt,player,car,car2,carD,carI,carL,carG,P,marker}; window.__t={sampleGame,bottleGame,labGame,climbGame,haulGame,gaugeGame,filterGame,closeMini,focusSample,focusCatch,focusHaul,playTest,setPlay,playReport,doseGame,remeasure,focusDust,focusGolf,focusBio,focusBioLab,xReport,startMission,setStep,focusBOD,focusWeigh,enterLab,exitLab,focusInlet,focusTMS,focusVeg,focusGC,FP,DSTN,focusClimb,focusGauge,XMS,ITEMS,ITEMS_A,ITEMS_P,ITEMS_X,FISH,CAMP};
 const DOOR_LIMIT=52;   // 차를 실험동 입구에서 이 거리 안에 세워야 시료를 접수할 수 있어요
 flag.position.set(24,0,-25);
 // 차량 3D 모형. 못 불러오면 상자로 만든 차량을 그대로 써요. rotY로 앞머리 방향을 맞춰요.
