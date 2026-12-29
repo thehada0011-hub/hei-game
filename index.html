@@ -1545,9 +1545,9 @@ const dist=(p,a)=>Math.hypot(p.x-a[0],p.z-a[1]);
 let drv=car;
 function board(c){ drv=c; G.driving=true; player.g.visible=false;
   { const need=(G.step===1||G.step===17)?car:G.step===9?car2:G.step===24?xCar():null; if(need&&need!==c) toast(`이번 임무는 ${CARS.find(e=>e[0]===need)[3]} 차량을 타야 해요. 내려서 바꿔 타세요.`,3200); }
-  if(G.step===9&&c===car2){ setStep(10); ITEMS_A.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('가고 싶은 곳을 누르면 차가 가요. 도로 건너 동남쪽 공장까지!'); }
-  if(G.step===17&&c===car){ setStep(18); ITEMS_P.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('가고 싶은 곳을 누르면 차가 가요. 북서쪽 벚꽃길 옆 물놀이터까지!'); }
-  if(G.step===1&&c===car){ setStep(2); ITEMS.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('가고 싶은 곳을 누르면 차가 가요. 동쪽 강의 다리까지!'); } }
+  if(G.step===9&&c===car2){ setStep(10); ITEMS_A.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('누른 곳으로 차가 가요. 도로 건너 동남쪽 공장까지!'); }
+  if(G.step===17&&c===car){ setStep(18); ITEMS_P.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('누른 곳으로 차가 가요. 북서쪽 벚꽃길 옆 물놀이터까지!'); }
+  if(G.step===1&&c===car){ setStep(2); ITEMS.forEach(i=>{ if(!i.got) i.g.visible=true; }); toast('누른 곳으로 차가 가요. 동쪽 강의 다리까지!'); } }
 function getOff(){ const a=drv.rotation.y; for(const s of [1,-1,0]){ const x=drv.position.x+Math.cos(a)*2.3*s, z=drv.position.z-Math.sin(a)*2.3*s; if(!blocked(x,z,0.5)||s===0){ player.g.position.set(x,0,z); break; } }
   G.driving=false; player.g.visible=true; player.g.rotation.y=drv.rotation.y; if(G.step===2&&dist(car.position,P.bridge)<14) setStep(3);
   if(G.step===10&&dist(car2.position,P.stack)<26) setStep(11);
