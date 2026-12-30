@@ -444,9 +444,9 @@ flat(300,380,0x9fd18b,-30,0,-40).material=texMat(TEX.grass,60,76);   // 서쪽 �
 flat(70,380,0x9fd18b,175,0,-40).material=texMat(TEX.grass,14,76);    // 강 건너 땅
 // 북쪽 광주천과 벚꽃길
 const nriver=flat(380,24,0x4fa8e0,20,0.09,-104); nriver.material=texMat(TEX.water,34.5,2,{transparent:true,opacity:.95});
-flat(380,2.4,0xd8cba6,20,0.06,-91); flat(380,2.4,0xd8cba6,20,0.06,-117);
+flat(290,2.4,0xd8cba6,-25,0.06,-91); flat(70,2.4,0xd8cba6,175,0.06,-91); flat(380,2.4,0xd8cba6,20,0.06,-117);   // 강이 만나는 곳(x 120~140)은 비워요
 // 남쪽 끝에도 강과 벚꽃길이 있어요
-const sriver=flat(330,24,0x4fa8e0,45,0.09,104); sriver.material=texMat(TEX.water,30,2,{transparent:true,opacity:.95}); flat(330,2.4,0xd8cba6,45,0.06,91); flat(330,2.4,0xd8cba6,45,0.06,117);
+const sriver=flat(330,24,0x4fa8e0,45,0.09,104); sriver.material=texMat(TEX.water,30,2,{transparent:true,opacity:.95}); flat(240,2.4,0xd8cba6,0,0.06,91); flat(70,2.4,0xd8cba6,175,0.06,91); flat(330,2.4,0xd8cba6,45,0.06,117);
 { const d=new THREE.Object3D(), col=new THREE.Color(), PINK=[0xf7b6cf,0xf9c9dc,0xf29ebf,0xfbdbe8], spots=[];
   for(let x=-98;x<118;x+=6.5) spots.push([x+Math.sin(x)*1.2,-86.5+Math.cos(x*1.7)*0.8]); for(let x=-98;x<190;x+=6.5) spots.push([x+Math.cos(x)*1.2,-121+Math.sin(x*1.3)]);
   for(let x=-98;x<118;x+=6.5) spots.push([x+Math.sin(x+2)*1.2,86.5+Math.cos(x*1.7)*0.8]); for(let x=-98;x<190;x+=6.5) spots.push([x+Math.cos(x+1)*1.2,121+Math.sin(x*1.3)]);
@@ -455,9 +455,11 @@ const sriver=flat(330,24,0x4fa8e0,45,0.09,104); sriver.material=texMat(TEX.water
     for(let j=0;j<4;j++){ const a=j*2.1+i, off=j?1.1*s:0, b=(j?1.25:1.6)*s; d.position.set(x+Math.cos(a)*off,2.4*s+(j?0.5:1.3)*s,z+Math.sin(a)*off); d.scale.set(b,b*0.8,b); d.rotation.set(0,i+j,0); d.updateMatrix(); bl.setMatrixAt(k,d.matrix); col.setHex(PINK[(i+j)%4]); bl.setColorAt(k,col); k++; } });
   tr.castShadow=bl.castShadow=true; bl.receiveShadow=true; scene.add(tr,bl); }
 box(0.18,1.7,0.18,0x7a5b3a,-8,0.85,-83.5); box(3,1.1,0.14,0xc9a26b,-8,1.95,-83.5); sign('🌸 광주천 벚꽃길',2.8,0.9,-8,1.95,-83.38,0,{bg:'#fff0f5',fg:'#a8326a'}); sign('🌸 광주천 벚꽃길',2.8,0.9,-8,1.95,-83.62,Math.PI,{bg:'#fff0f5',fg:'#a8326a'});
-const water=flat(22,220,0x4fa8e0,130,-1.1,0); water.material=texMat(TEX.water,2,18,{transparent:true,opacity:.92});
+const water=flat(22,220,0x4fa8e0,130,-1.1,0);
+{ const g=new THREE.PlaneGeometry(20.2,184,1,92), p=g.attributes.position; for(let i=0;i<p.count;i++){ const k=Math.max(0,Math.min(1,(Math.abs(p.getY(i))-78)/14)); p.setZ(i,1.19*k*k*(3-2*k)); } g.computeVertexNormals(); water.geometry=g; }   // 북쪽과 남쪽 강에 가까워지면 물 높이가 천천히 같아져서 하나로 이어져요
+ water.material=texMat(TEX.water,2,18,{transparent:true,opacity:.92});
 flat(22,220,0x8a7a5c,130,-2.2,0);                       // 강바닥
-box(1,2.4,220,0x8fb07a,119.6,-1.2,0); box(1,2.4,220,0x8fb07a,140.4,-1.2,0);  // 강둑
+box(1,2.4,220,0x8fb07a,119.6,-1.24,0); box(1,2.4,220,0x8fb07a,140.4,-1.24,0);  // 강둑 (잔디와 높이가 똑같으면 깜빡여서 조금 낮췄어요)
 // 징검다리: 큰 다리의 북쪽과 남쪽에 하나씩, 강을 걸어서 건너는 돌다리예요. 사람만 건널 수 있어요.
 const STONES=[-62,72];
 for(const sz of STONES){ for(let i=0;i<9;i++){ const x=121.2+i*2.2, r=0.95+((i*37+Math.abs(sz))%10)/50, m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.18,1.5,7),new THREE.MeshLambertMaterial({color:i%2?0xa3a8a3:0x8f958f,flatShading:true})); m.position.set(x,-0.74,sz+Math.sin(i*1.7+sz)*0.18); m.rotation.y=i*0.9+sz; m.receiveShadow=true; scene.add(m); }
@@ -708,7 +710,7 @@ const inGolf=(x,z)=>x>GOLF.x0&&x<GOLF.x1&&z>GOLF.z0&&z<GOLF.z1;
     box(1.2,0.5,0.4,0x8a5a2b,0,1.05,0.4,cart); box(0.5,0.9,0.5,0x3b82c4,0,1.2,1.0,cart); }
   // 홀: 티잉 그라운드 → 줄무늬 페어웨이 → 그린(깃발과 홀컵), 둘레에 벙커
   const hole=(tee,green,w,num,bunkers)=>{ const [tx,tz]=tee, [gx,gz]=green, dx=gx-tx, dz=gz-tz, L=Math.hypot(dx,dz), a=Math.atan2(dx,dz), N=Math.max(4,Math.round(L/2.6));
-    for(let i=0;i<N;i++){ const u=(i+0.5)/N, m=flat(w,L/N+0.02,i%2?0x8fd16a:0x7fc65c,tx+dx*u,0.07,tz+dz*u); m.rotation.z=a; }
+    for(let i=0;i<N;i++){ const u=(i+0.5)/N, m=flat(w,L/N+0.02,i%2?0x8fd16a:0x7fc65c,tx+dx*u,0.07+(i%2)*0.012,tz+dz*u); m.rotation.z=a; }
     const t=flat(4.2,3,0x6fbf5a,tx,0.1,tz); t.rotation.z=a; for(const s of [-1,1]) { const k=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8),mat(num===1?0xe5484d:0x3b82c4)); k.position.set(tx+Math.cos(a)*s*1.4,0.25,tz-Math.sin(a)*s*1.4); scene.add(k); }
     disc(5.6,0x7fcf63,gx,0.09,gz); disc(4.6,0x5ec26a,gx,0.11,gz); disc(0.22,0x1d2a22,gx,0.12,gz);
     cyl(0.05,0.05,3.2,0xf4f5f3,gx,1.6,gz,scene,8); const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.7),new THREE.MeshLambertMaterial({color:0xe5484d,side:THREE.DoubleSide})); f.position.set(gx+0.55,2.85,gz); scene.add(f); GOLF.flags.push(f);
@@ -3027,7 +3029,7 @@ const LAB=(()=>{
     const o=new THREE.Mesh(g,m); o.frustumCulled=false; o.receiveShadow=true; scene.add(o); return o; })();
 
   /* ── 강물 반사 ── */
-  const RT_R=new THREE.WebGLRenderTarget(PHONE?384:768,PHONE?384:768,{type:THREE.HalfFloatType,samples:PHONE?0:2}), TM=new THREE.Matrix4(), rcam=new THREE.PerspectiveCamera();
+  const RT_R=new THREE.WebGLRenderTarget(PHONE?512:1024,PHONE?512:1024,{type:THREE.HalfFloatType,samples:PHONE?2:4}), TM=new THREE.Matrix4(), rcam=new THREE.PerspectiveCamera();
   const waterMat=()=>new THREE.ShaderMaterial({fog:false,uniforms:{uN:U.uN,uSun:U.uSun,uT:U.uT,uR:{value:RT_R.texture},uTM:{value:TM},uUse:{value:0},uFlow:{value:new THREE.Vector2()},uFog:{value:scene.fog.color},uSunK:{value:1},uMap:{value:0}},
     vertexShader:`varying vec3 vP; varying vec4 vR; uniform mat4 uTM; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; vR=uTM*p; gl_Position=projectionMatrix*viewMatrix*p; }`,
     fragmentShader:`varying vec3 vP; varying vec4 vR; uniform sampler2D uR; uniform float uUse,uSunK,uMap; uniform vec2 uFlow; uniform vec3 uFog; ${SKYFN}
@@ -3042,14 +3044,15 @@ const LAB=(()=>{
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
-  const RIV=[[water,0,-1,119,141,-110,110],[nriver,-1,0,-170,210,-116,-92],[sriver,1,0,-120,210,92,116]].map(([m,fx,fz,x0,x1,z0,z1])=>{ const w=waterMat(); w.uniforms.uFlow.value.set(-fx,-fz); swaps.push([m,m.material,w,'water']); return {m,w,x0,x1,z0,z1,box:new THREE.Box3(new V3(x0,m.position.y-.1,z0),new V3(x1,m.position.y+.1,z1))}; });
+  const RIV=[[water,0,-1,120,140,-92,92],[nriver,-1,0,-170,210,-116,-92],[sriver,1,0,-120,210,92,116]].map(([m,fx,fz,x0,x1,z0,z1])=>{ const w=waterMat(); w.uniforms.uFlow.value.set(-fx,-fz); swaps.push([m,m.material,w,'water']); return {m,w,x0,x1,z0,z1,box:new THREE.Box3(new V3(x0,m.position.y-.1,z0),new V3(x1,m.position.y+.1,z1))}; });
   const FR=new THREE.Frustum(), M4=new THREE.Matrix4(), PL=new THREE.Plane(), CP=new THREE.Vector4(), QV=new THREE.Vector4(); let fcount=0; const spr=[];
   function mirror(cam){ const c=cam.position; FR.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)); let best=null, bd=75;
-    for(const r of RIV){ const d=Math.hypot(Math.max(r.x0-c.x,0,c.x-r.x1),Math.max(r.z0-c.z,0,c.z-r.z1)); if(d<bd&&FR.intersectsBox(r.box)){ bd=d; best=r; } }
-    for(const r of RIV) r.w.uniforms.uUse.value=r===best?clamp((75-bd)/20,0,1):0; if(!best||(PHONE&&fcount%2)) { if(best&&best!==mirror.last) best.w.uniforms.uUse.value=0; return; } mirror.last=best;
+    for(const r of RIV){ const d=Math.hypot(Math.max(r.x0-c.x,0,c.x-r.x1),Math.max(r.z0-c.z,0,c.z-r.z1)); if(d-(r===mirror.last?6:0)<bd&&d<75&&FR.intersectsBox(r.box)){ bd=d-(r===mirror.last?6:0); best=r; } }
+    for(const r of RIV) r.w.uniforms.uUse.value=best?clamp((75-bd)/20,0,1):0;   // 강이 만나는 곳에 이음매가 안 보이게 세 강이 같은 반사를 써요
+    if(!best||(PHONE&&fcount%2&&best===mirror.last)) return; mirror.last=best;
     const h=best.m.position.y; rcam.copy(cam,false); const dir=new V3(); cam.getWorldDirection(dir); rcam.position.set(c.x,2*h-c.y,c.z); rcam.up.set(0,1,0); rcam.lookAt(c.x+dir.x,2*h-c.y-dir.y,c.z+dir.z); rcam.updateMatrixWorld(); rcam.projectionMatrix.copy(cam.projectionMatrix);
     TM.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rcam.projectionMatrix).multiply(rcam.matrixWorldInverse);
-    PL.setFromNormalAndCoplanarPoint(new V3(0,1,0),new V3(0,h-.05,0)).applyMatrix4(rcam.matrixWorldInverse); CP.set(PL.normal.x,PL.normal.y,PL.normal.z,PL.constant); const e=rcam.projectionMatrix.elements;   // 물 위쪽만 비치도록 잘라요
+    PL.setFromNormalAndCoplanarPoint(new V3(0,1,0),new V3(0,h-.35,0)).applyMatrix4(rcam.matrixWorldInverse); CP.set(PL.normal.x,PL.normal.y,PL.normal.z,PL.constant); const e=rcam.projectionMatrix.elements;   // 물 위쪽만 비치도록 잘라요
     QV.set((Math.sign(CP.x)+e[8])/e[0],(Math.sign(CP.y)+e[9])/e[5],-1,(1+e[10])/e[14]); CP.multiplyScalar(2/CP.dot(QV)); e[2]=CP.x; e[6]=CP.y; e[10]=CP.z+1; e[14]=CP.w;
     const gv=grass.visible, au=renderer.shadowMap.autoUpdate; grass.visible=false; spr.length=0; scene.traverseVisible(o=>{ if(o.isSprite) spr.push(o); }); spr.forEach(o=>o.visible=false); for(const r of RIV) r.m.visible=false; PT.visible=false;
     renderer.shadowMap.autoUpdate=false; renderer.setRenderTarget(RT_R); renderer.clear(); renderer.render(scene,rcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate=au; grass.visible=gv; spr.forEach(o=>o.visible=true); for(const r of RIV) r.m.visible=true; PT.visible=on.part; }
