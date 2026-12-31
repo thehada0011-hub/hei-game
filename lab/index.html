@@ -3057,7 +3057,7 @@ const LAB=(()=>{
     const gv=grass.visible, au=renderer.shadowMap.autoUpdate; grass.visible=false; spr.length=0; scene.traverseVisible(o=>{ if(o.isSprite) spr.push(o); }); spr.forEach(o=>o.visible=false); for(const r of RIV) r.m.visible=false; PT.visible=false;
     renderer.shadowMap.autoUpdate=false; renderer.setRenderTarget(RT_R); renderer.clear(); renderer.render(scene,rcam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate=au; grass.visible=gv; spr.forEach(o=>o.visible=true); for(const r of RIV) r.m.visible=true; PT.visible=on.part; }
 
-  /* ── 입자: 차 뒤 흙먼지, 발밑 먼지, 굴뚝 연기, 햇빛 속 꽃가루 ── */
+  /* ── 입자: 벚꽃길을 달릴 때 날리는 꽃잎(매연처럼 보이던 차 뒤 먼지는 뺐어요), 발밑 먼지, 굴뚝 연기, 햇빛 속 꽃가루 ── */
   const PN=PHONE?170:320, ps=Array.from({length:PN},()=>({l:0,L:1,x:0,y:-99,z:0,vx:0,vy:0,vz:0,s:1,g:0,a:0,c:0})); let pi=0, ex=0, ez=0, dustT=0, smT=0, moT=0, speed=0;
   const pg=new THREE.BufferGeometry(), pP=new Float32Array(PN*3), pC=new Float32Array(PN*4), pS=new Float32Array(PN); pg.setAttribute('position',new THREE.BufferAttribute(pP,3)); pg.setAttribute('aC',new THREE.BufferAttribute(pC,4)); pg.setAttribute('aS',new THREE.BufferAttribute(pS,1));
   const PT=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uH:{value:800}},vertexShader:`attribute vec4 aC; attribute float aS; varying vec4 vC; uniform float uH; void main(){ vC=aC; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=min(aS*uH/max(-p.z,.1),400.); vC.a*=smoothstep(.8,2.5,-p.z); }`,
@@ -3065,7 +3065,7 @@ const LAB=(()=>{
   const PC=[[.62,.52,.38],[.92,.90,.88],[1.7,1.35,.75],[.95,.55,.68]];
   const emit=(c,x,y,z,vx,vy,vz,s,g,a,L)=>Object.assign(ps[pi=(pi+1)%PN],{l:L,L,x,y,z,vx,vy,vz,s,g,a,c}); const R=(a=1)=>(Math.random()-.5)*2*a;
   function particles(dt,ent){ const e=ent.position, ry=ent.rotation.y, bx=-Math.sin(ry), bz=-Math.cos(ry); dustT+=dt*(G.driving?clamp(speed*3.4,0,46):speed>2?6:0);
-    if(G.inside) dustT=0; while(dustT>1){ dustT--; if(G.driving){ const s=Math.random()<.5?-1:1, pk=Math.abs(e.z)>70&&Math.random()<.5; emit(pk?3:0,e.x+bx*1.7+Math.cos(ry)*s*.85,.15,e.z+bz*1.7-Math.sin(ry)*s*.85,bx*2+R(.7),pk?2+Math.random():.7+Math.random()*.7,bz*2+R(.7),pk?.16:.45,pk?0:1.5,pk?.95:.3,pk?1.1:1.2); } else emit(0,e.x+R(.2),.08+e.y,e.z+R(.2),bx*.4+R(.2),.3,bz*.4+R(.2),.16,.5,.22,.6); }
+    if(G.inside) dustT=0; while(dustT>1){ dustT--; if(G.driving){ if(Math.abs(e.z)>70&&Math.random()<.5){ const s=Math.random()<.5?-1:1; emit(3,e.x+bx*1.7+Math.cos(ry)*s*.85,.15,e.z+bz*1.7-Math.sin(ry)*s*.85,bx*2+R(.7),2+Math.random(),bz*2+R(.7),.16,0,.95,1.1); } } else emit(0,e.x+R(.2),.08+e.y,e.z+R(.2),bx*.4+R(.2),.3,bz*.4+R(.2),.16,.5,.22,.6); }
     smT+=dt; if(Math.hypot(e.x-FX,e.z-FZ)<150&&smT>.16){ smT=0; emit(1,FX+R(.4),20.8,FZ+R(.4),1.2+R(.3),2.4,R(.4),2.2,1.5,.5,6.5); }
     moT+=dt; if(!G.inside&&moT>.13){ moT=0; const a=Math.random()*6.28, r=3+Math.random()*13; emit(2,e.x+Math.cos(a)*r,.4+Math.random()*4,e.z+Math.sin(a)*r,.25+R(.2),R(.12),R(.2),.075,0,.75,5); }
     ps.forEach((p,i)=>{ if(p.l>0){ p.l-=dt; p.x+=p.vx*dt; p.y=Math.max(.05,p.y+p.vy*dt); p.z+=p.vz*dt; if(p.c===3) p.vy-=4*dt; else if(p.c===0){ p.vx*=1-1.6*dt; p.vz*=1-1.6*dt; p.vy*=1-1.2*dt; } p.s+=p.g*dt; }
