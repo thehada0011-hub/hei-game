@@ -75,7 +75,7 @@ const SC={
     await rec(600,async()=>{ if(done){ after++; return after>100?'stop':undefined; } const h=await ev("$('#fhint').textContent"); if(h.includes('지금 발령')){ await clickGo(); done=true; } }); },
   // 산업폐수: 골프장 흙 채취 → 농약 분석
   async golf(){ await boot('golf'); await enter(); await ev("XM=XMS.i; G.xk='i'; setStep(24); focusGolf(XMS.i,()=>{})"); await hold(5); await rec(12);
-    let holding=false,endN=0; await rec(330,async()=>{ const s=await S(); if(s.phase==='pick'){ await clickAt(cx(s.SP[s.k],s.hw)); } else if(s.phase==='dig'&&!holding){ holding=true; await pressGo(); } else if(s.phase!=='dig'&&holding){ holding=false; await releaseGo(); } if(s.phase==='done'&&++endN>55) return 'stop'; }); },
+    let holding=false,endN=0; await rec(330,async()=>{ const s=await S(); if(s.phase==='pick'){ await clickAt(cx(s.SP[s.k],s.hw)); } else if(s.phase==='dig'&&!holding){ holding=true; await pressGo(); } else if(holding&&(s.phase!=='dig'||s.dig>=15)){ holding=false; await releaseGo(); } else if(s.phase==='label') await ev(`$('#fopts button[data-k="${s.k}"]').click()`); if(s.phase==='done'&&++endN>55) return 'stop'; }); },
   async gc(){ await boot('gc'); await enter(); await ev("G.vegs=null; focusGC(()=>{})"); await hold(5); await gcRun(); },
   async golfgc(){ await boot('golfgc'); await enter(); await ev("XM=XMS.i; G.xk='i'; focusGC(()=>{},GOLF_GC)"); await hold(5); await gcRun(); },
   // 생활환경: 어린이집 부유세균 채취 → 배양·집락 세기
