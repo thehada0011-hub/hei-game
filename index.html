@@ -1447,11 +1447,11 @@ let factI=0;
 /* ───────── 조작 ───────── */
 // 누른 곳으로 스스로 가기: 화면을 톡 누르면 그 자리의 땅을 찾고, 건물과 강을 돌아가는 길을 찾아 걸어가요(차도 같아요).
 let nav=null;   // {e:움직일 대상, inside, pts:[[x,z]...], x,z:지난 위치, slow:막힌 시간, re:다시 찾은 횟수}
-const navRing=new THREE.Mesh(new THREE.RingGeometry(0.5,0.72,28),new THREE.MeshBasicMaterial({color:0xecd492,toneMapped:false,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide})); navRing.rotation.x=-Math.PI/2; navRing.visible=false; scene.add(navRing);
+const navRing=new THREE.Mesh(new THREE.RingGeometry(0.5,0.72,28),new THREE.MeshBasicMaterial({color:0x8ba6c6,toneMapped:false,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide})); navRing.rotation.x=-Math.PI/2; navRing.visible=false; scene.add(navRing);
 // 이동 화살표: 가는 길 바닥에 화살표가 흐르고, 도착할 자리 위에는 아래를 가리키는 화살표가 통통 튀어요
-const navPin=new THREE.Mesh(new THREE.ConeGeometry(0.38,0.8,16),new THREE.MeshBasicMaterial({color:0xecd492,toneMapped:false})); navPin.rotation.x=Math.PI; navPin.visible=false; scene.add(navPin);
+const navPin=new THREE.Mesh(new THREE.ConeGeometry(0.38,0.8,16),new THREE.MeshBasicMaterial({color:0x8ba6c6,toneMapped:false})); navPin.rotation.x=Math.PI; navPin.visible=false; scene.add(navPin);
 const chevGeo=new THREE.ShapeGeometry(new THREE.Shape([[0,0.5],[0.5,-0.1],[0.5,-0.45],[0,0.1],[-0.5,-0.45],[-0.5,-0.1]].map(a=>new THREE.Vector2(...a)))); chevGeo.rotateX(-Math.PI/2); chevGeo.rotateY(Math.PI);
-const NAV_CHEV=Array.from({length:12},()=>{ const m=new THREE.Mesh(chevGeo,new THREE.MeshBasicMaterial({color:0xecd492,toneMapped:false,transparent:true,depthWrite:false,side:THREE.DoubleSide})); m.visible=false; scene.add(m); return m; });
+const NAV_CHEV=Array.from({length:12},()=>{ const m=new THREE.Mesh(chevGeo,new THREE.MeshBasicMaterial({color:0x8ba6c6,toneMapped:false,transparent:true,depthWrite:false,side:THREE.DoubleSide})); m.visible=false; scene.add(m); return m; });
 const navStop=()=>{ nav=null; navRing.visible=navPin.visible=false; for(const m of NAV_CHEV) m.visible=false; };
 function navDraw(time){ const p=nav.e.position, q=navRing.position, gap=G.driving?3:1.8, big=G.driving?1.7:1; navRing.scale.setScalar((1+Math.sin(time*6)*0.12)*big);
   navPin.visible=true; navPin.scale.setScalar(big); navPin.position.set(q.x,q.y+1.1*big+Math.abs(Math.sin(time*5))*0.5,q.z);
