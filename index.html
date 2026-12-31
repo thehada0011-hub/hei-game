@@ -2312,7 +2312,7 @@ function focusGolf(M,next){ focusUI({hintTop:1,star:'흙 0/3'}); const S=xStage(
     if(phase==='done'){ lidT=Math.min(1,lidT+dt*1.6); lid.rotation.x=LIDA*(1-lidT); bags.forEach(b=>b.position.y=FLOOR+0.46-lidT*0.2); }
     // 연구원은 지금 파는 자리 옆으로 걸어가요
     { const tx=(k<3?SP[k].x:BX-0.9)-0.5, bx=wk.body.position.x, d=tx-bx, mv=Math.abs(d)>0.03; if(mv) wk.body.position.x+=Math.sign(d)*Math.min(Math.abs(d),dt*1.8); animPerson(wk.who,mv,dt); wk.body.rotation.y=mv?(d>0?Math.PI/2:-Math.PI/2):0.9; }
-    showT-=dt; if(showT<=0){ showT=0.08; const inB=dig>=LO&&dig<=HI; if(phase==='dig') bar.userData.show(Math.round(dig)+' cm',inB?'#7ff0b8':dig>HI?'#ff7b7b':'#ffd84d',56,p.n+' · 깊이 '+LO+'~'+HI+' cm','#fff'); else bar.userData.show(k+' / 3','#7ff0b8',56,'토양 시료','#fff'); }
+    showT-=dt; if(showT<=0){ showT=0.08; const inB=dig>=LO&&dig<=HI; if(phase==='dig') bar.userData.show(Math.round(dig)+' cm',inB?'#7ff0b8':dig>HI?'#ff7b7b':'#ffd84d',56,'깊이 '+LO+'~'+HI+' cm','#fff'); else bar.userData.show(k+' / 3','#7ff0b8',56,'토양 시료','#fff'); }
     sadT=Math.max(0,sadT-dt); hopT=Math.max(0,hopT-dt); wk.face(sadT>0); wk.body.position.y=FLOOR+Math.sin(hopT/0.4*Math.PI)*0.15; if(hold){ wk.who.armR.rotation.x=wk.who.armL.rotation.x=-1.2+Math.sin(t*14)*0.12; } r.render(s,c); requestAnimationFrame(loop); })(last); }
 // 생활환경과: 어린이집 실내공기질 검사(총부유세균, 충돌법). 포집기 높이 맞추기 → 한천배지 끼우기 → 공기 채취(아이들이 부딪히지 않게!) → 아이스박스. 배양과 판정은 실험실에서 해요(focusBioLab)
 function focusBio(M,next){ focusUI({hintTop:1,star:'높이 0.9 m'}); const S=xStage(0xe8d6b0,0.5), {grp,add,rod,cv,r,s,c,hint,px,hw}=S, go=$('#fgo'), ob=$('#fopts');
