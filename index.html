@@ -1452,12 +1452,17 @@ const navRing=new THREE.Mesh(new THREE.RingGeometry(0.5,0.72,28),new THREE.MeshB
 const navPin=new THREE.Mesh(new THREE.ConeGeometry(0.38,0.8,16),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false})); navPin.rotation.x=Math.PI; navPin.visible=false; scene.add(navPin);
 const chevGeo=new THREE.ShapeGeometry(new THREE.Shape([[0,0.5],[0.5,-0.1],[0.5,-0.45],[0,0.1],[-0.5,-0.45],[-0.5,-0.1]].map(a=>new THREE.Vector2(...a)))); chevGeo.rotateX(-Math.PI/2); chevGeo.rotateY(Math.PI);
 const NAV_CHEV=Array.from({length:12},()=>{ const m=new THREE.Mesh(chevGeo,new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,transparent:true,depthWrite:false,side:THREE.DoubleSide})); m.visible=false; scene.add(m); return m; });
+// 흰 표시에 두르는 청록 테두리: 밝은 보도블록과 실험실 바닥에서도 또렷해요
+const navEdge=(m,geo,flat=true)=>{ const c=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x12807f,toneMapped:false,...(flat?{transparent:true,opacity:m.material.opacity,depthWrite:false,side:THREE.DoubleSide}:{side:THREE.BackSide})})); if(flat) m.renderOrder=2, c.renderOrder=1; c.raycast=()=>{}; m.add(c); return c; };
+navEdge(navRing,new THREE.RingGeometry(0.4,0.82,28)); navEdge(navPin,navPin.geometry,false).scale.setScalar(1.28);
+const chevEdge=new THREE.ShapeGeometry(new THREE.Shape([[0,0.66],[0.61,-0.05],[0.61,-0.67],[0,-0.06],[-0.61,-0.67],[-0.61,-0.05]].map(a=>new THREE.Vector2(...a)))); chevEdge.rotateX(-Math.PI/2); chevEdge.rotateY(Math.PI);
+for(const m of NAV_CHEV) navEdge(m,chevEdge);
 const navStop=()=>{ nav=null; navRing.visible=navPin.visible=false; for(const m of NAV_CHEV) m.visible=false; };
 function navDraw(time){ const p=nav.e.position, q=navRing.position, gap=G.driving?3:1.8, big=G.driving?1.7:1; navRing.scale.setScalar((1+Math.sin(time*6)*0.12)*big);
   navPin.visible=true; navPin.scale.setScalar(big); navPin.position.set(q.x,q.y+1.1*big+Math.abs(Math.sin(time*5))*0.5,q.z);
   let i=0, at=(G.driving?3.2:1.1)+(time*(G.driving?5:3))%gap, a=[p.x,p.z], gone=0;
   for(const b of nav.pts){ const d=Math.hypot(b[0]-a[0],b[1]-a[1]); while(i<NAV_CHEV.length&&at<gone+d){ const k=(at-gone)/d, x=a[0]+(b[0]-a[0])*k, z=a[1]+(b[1]-a[1])*k, m=NAV_CHEV[i];
-      m.visible=Math.hypot(q.x-x,q.z-z)>0.9*big; m.position.set(x,floorAt(x,z)+0.27,z); m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); m.scale.setScalar(big); m.material.opacity=0.95-i*0.06; i++; at+=gap; }
+      m.visible=Math.hypot(q.x-x,q.z-z)>0.9*big; m.position.set(x,floorAt(x,z)+0.27,z); m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]); m.scale.setScalar(big); m.material.opacity=m.children[0].material.opacity=0.97-i*0.04; i++; at+=gap; }
     gone+=d; a=b; }
   for(;i<NAV_CHEV.length;i++) NAV_CHEV[i].visible=false; }
 const inRoofZone=(x,z)=>x>=ROOF.x0-0.6&&x<=ROOF.sx1+0.6&&z>=ROOF.z0-0.6&&z<=ROOF.z1+0.6;
